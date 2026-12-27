@@ -122,53 +122,69 @@
                         <span class="w-7 h-7 rounded-xl bg-ryukyu-50 text-ryukyu-600 flex items-center justify-center text-sm font-bold">宿</span>
                         <h3 class="font-bold text-slate-900">住宿地點</h3>
                     </div>
-                    <span class="text-[11px] font-bold text-ryukyu-600 bg-ryukyu-50 px-2.5 py-1 rounded-full">點框欄直接導航</span>
+                    <span class="text-[11px] font-bold text-ryukyu-600 bg-ryukyu-50 px-2.5 py-1 rounded-full">點卡片開 Google Maps</span>
                 </div>
 
                 <div class="space-y-2.5">
-                    <!-- Stay 1: 12/30 - 1/2 -->
-                    <a href="https://www.google.com/maps/dir/?api=1&destination=1-305%20Miyagi%2C%20Chatan%2C%20Nakagami%20District%2C%20Okinawa%20904-0113%2C%20%E6%97%A5%E6%9C%AC"
-                       target="_blank" rel="noopener noreferrer"
-                       class="block p-3.5 rounded-2xl bg-ryukyu-50/70 hover:bg-ryukyu-50 border border-ryukyu-200/80 active:scale-[0.98] transition">
-                        <div class="flex items-center justify-between gap-2 mb-1.5">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-xs font-black bg-ryukyu-600 text-white px-2.5 py-0.5 rounded-full">12/30 – 1/2</span>
-                                <span class="text-xs font-bold text-ryukyu-700">3 晚 · 北谷</span>
+                    <!-- Stay 1: 12/30 - 1/2 (TORAHOUSE) -->
+                    <div class="p-3.5 rounded-2xl bg-ryukyu-50/70 border border-ryukyu-200/80 space-y-2.5">
+                        <a href="https://maps.app.goo.gl/N5hgj79VfsqAL8FS8"
+                           target="_blank" rel="noopener noreferrer"
+                           class="block active:scale-[0.99] transition">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-xs font-black bg-ryukyu-600 text-white px-2.5 py-0.5 rounded-full">12/30 – 1/2</span>
+                                    <span class="text-xs font-bold text-ryukyu-700">3 晚 · 北谷</span>
+                                </div>
+                                <span class="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-ryukyu-700 bg-white border border-ryukyu-200 px-2.5 py-1 rounded-full shadow-xs">
+                                    <span>📍 地圖</span>
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                </span>
                             </div>
-                            <span class="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-ryukyu-700 bg-white border border-ryukyu-200 px-2.5 py-1 rounded-full shadow-xs">
-                                <span>📍 導航</span>
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                            </span>
-                        </div>
-                        <p class="text-xs text-slate-700 font-medium leading-relaxed break-words">1-305 Miyagi, Chatan, Nakagami District, Okinawa 904-0113, 日本</p>
-                        <div class="mt-2 flex justify-end">
-                            <button type="button" onclick="event.preventDefault(); event.stopPropagation(); copyAddress('1-305 Miyagi, Chatan, Nakagami District, Okinawa 904-0113, 日本');" class="text-[11px] font-bold text-slate-500 hover:text-ryukyu-700 bg-white/80 border border-slate-200 px-2.5 py-1 rounded-lg active:scale-95 transition">
+                            <div class="text-sm font-black text-slate-900 mb-0.5">TORAHOUSE</div>
+                            <p class="text-xs text-slate-600 font-medium leading-relaxed break-words">1-305 Miyagi, Chatan, Nakagami District, Okinawa 904-0113, 日本</p>
+                        </a>
+                        <div class="flex items-center gap-2 pt-1 border-t border-ryukyu-200/50">
+                            <a href="https://www.google.com/maps/dir/?api=1&destination=26.3281112,127.7467265"
+                               target="_blank" rel="noopener noreferrer"
+                               class="flex-1 text-center bg-ryukyu-600 hover:bg-ryukyu-700 text-white text-xs font-bold py-2 rounded-xl shadow-xs active:scale-95 transition">
+                                🧭 一鍵開始導航
+                            </a>
+                            <button type="button" onclick="copyAddress('1-305 Miyagi, Chatan, Nakagami District, Okinawa 904-0113, 日本')" class="text-xs font-bold text-slate-600 hover:text-ryukyu-700 bg-white border border-slate-200 px-3 py-2 rounded-xl active:scale-95 transition">
                                 複製地址
                             </button>
                         </div>
-                    </a>
+                    </div>
 
-                    <!-- Stay 2: 1/2 - 1/4 -->
-                    <a href="https://www.google.com/maps/dir/?api=1&destination=2-ch%C5%8Dme-22-21%20Matsuo%20%E3%83%96%E3%83%A9%E3%83%B3%E3%82%B7%E3%82%A8%E3%83%A9%E9%82%A3%E8%A6%87%E9%96%8B%E5%8D%97%E3%83%97%E3%83%AC%E3%83%9F%E3%82%B9%E3%83%88%2C%20%E9%82%A3%E9%9C%B8%2C%20Okinawa%20900-0014%2C%20%E6%97%A5%E6%9C%AC"
-                       target="_blank" rel="noopener noreferrer"
-                       class="block p-3.5 rounded-2xl bg-coral-50/70 hover:bg-coral-50 border border-coral-200/80 active:scale-[0.98] transition">
-                        <div class="flex items-center justify-between gap-2 mb-1.5">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-xs font-black bg-coral-500 text-white px-2.5 py-0.5 rounded-full">1/2 – 1/4</span>
-                                <span class="text-xs font-bold text-coral-600">2 晚 · 那霸開南</span>
+                    <!-- Stay 2: 1/2 - 1/4 (ブランシエラ那覇開南プレミスト) -->
+                    <div class="p-3.5 rounded-2xl bg-coral-50/70 border border-coral-200/80 space-y-2.5">
+                        <a href="https://maps.app.goo.gl/auzxbYJD53eQYssg6"
+                           target="_blank" rel="noopener noreferrer"
+                           class="block active:scale-[0.99] transition">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-xs font-black bg-coral-500 text-white px-2.5 py-0.5 rounded-full">1/2 – 1/4</span>
+                                    <span class="text-xs font-bold text-coral-600">2 晚 · 那霸開南</span>
+                                </div>
+                                <span class="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-coral-600 bg-white border border-coral-200 px-2.5 py-1 rounded-full shadow-xs">
+                                    <span>📍 地圖</span>
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                </span>
                             </div>
-                            <span class="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-coral-600 bg-white border border-coral-200 px-2.5 py-1 rounded-full shadow-xs">
-                                <span>📍 導航</span>
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                            </span>
-                        </div>
-                        <p class="text-xs text-slate-700 font-medium leading-relaxed break-words">2-chōme-22-21 Matsuo ブランシエラ那覇開南プレミスト, 那霸, Okinawa 900-0014, 日本</p>
-                        <div class="mt-2 flex justify-end">
-                            <button type="button" onclick="event.preventDefault(); event.stopPropagation(); copyAddress('2-chōme-22-21 Matsuo ブランシエラ那覇開南プレミスト, 那霸, Okinawa 900-0014, 日本');" class="text-[11px] font-bold text-slate-500 hover:text-coral-600 bg-white/80 border border-slate-200 px-2.5 py-1 rounded-lg active:scale-95 transition">
+                            <div class="text-sm font-black text-slate-900 mb-0.5">ブランシエラ那覇開南プレミスト</div>
+                            <p class="text-xs text-slate-600 font-medium leading-relaxed break-words">2-chōme-22-21 Matsuo, 那霸, Okinawa 900-0014, 日本</p>
+                        </a>
+                        <div class="flex items-center gap-2 pt-1 border-t border-coral-200/50">
+                            <a href="https://www.google.com/maps/dir/?api=1&destination=26.2123787,127.6883026"
+                               target="_blank" rel="noopener noreferrer"
+                               class="flex-1 text-center bg-coral-500 hover:bg-coral-600 text-white text-xs font-bold py-2 rounded-xl shadow-xs active:scale-95 transition">
+                                🧭 一鍵開始導航
+                            </a>
+                            <button type="button" onclick="copyAddress('2-chōme-22-21 Matsuo ブランシエラ那覇開南プレミスト, 那霸, Okinawa 900-0014, 日本')" class="text-xs font-bold text-slate-600 hover:text-coral-600 bg-white border border-slate-200 px-3 py-2 rounded-xl active:scale-95 transition">
                                 複製地址
                             </button>
                         </div>
-                    </a>
+                    </div>
                 </div>
             </div>
 
