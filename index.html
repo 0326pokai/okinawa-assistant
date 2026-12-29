@@ -360,7 +360,7 @@
             </div>
 
             <!-- Tax Refund Summary Card (clickable to jump to Tax-Free Checklist) -->
-            <div onclick="setExpTaxFilter(true)" class="bg-gradient-to-r from-coral-500 to-amber-500 rounded-3xl p-4 text-white shadow-sm flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
+            <div onclick="jumpToTaxChecklist()" class="bg-gradient-to-r from-coral-500 to-amber-500 rounded-3xl p-4 text-white shadow-sm flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
                 <div>
                     <div class="flex items-center gap-1.5 text-xs font-bold text-white/95">
                         <span>✈️</span>
@@ -1157,11 +1157,13 @@
             }
         }
 
+        let toastTimer = null;
         function showToast(msg) {
             const toast = document.getElementById('toast');
             toast.textContent = msg;
             toast.classList.remove('opacity-0');
-            setTimeout(() => toast.classList.add('opacity-0'), 2300);
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2400);
         }
 
         function fmtJPY(num) { return '¥' + Math.round(num).toLocaleString(); }
@@ -1580,7 +1582,7 @@
                 <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl ${item.done ? 'bg-slate-50' : 'bg-white border border-slate-100'} transition">
                     <label class="flex items-center gap-3 flex-1 cursor-pointer">
                         <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklist(${item.id})" class="w-5 h-5 accent-ryukyu-600 rounded">
-                        <span class="text-sm ${item.done ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${item.text}</span>
+                        <span class="text-sm ${item.done ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${escapeHtml(item.text)}</span>
                     </label>
                     <button onclick="deleteChecklist(${item.id})" class="text-slate-300 hover:text-coral-500 px-1.5 text-lg leading-none">×</button>
                 </div>
@@ -1865,6 +1867,12 @@
             showToast('✓ 已更新該筆帳目');
         }
 
+        function jumpToTaxChecklist() {
+            setExpTaxFilter(true);
+            const target = document.getElementById('view-tax-btn');
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
         function setExpTaxFilter(onlyTax) {
             state.expTaxOnly = onlyTax;
             document.getElementById('view-all-btn').className = !onlyTax ? 'py-1.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-xs transition' : 'py-1.5 rounded-xl text-xs font-bold text-slate-500 transition';
@@ -1927,7 +1935,7 @@
                 return `
                 <div class="p-3 rounded-2xl bg-slate-50 border ${e.isTaxFree ? (isChecked ? 'border-emerald-300 bg-emerald-50/40' : 'border-coral-200') : 'border-slate-100'} space-y-2">
                     <div class="flex items-center gap-3">
-                        ${e.img ? `<img src="${e.img}" onclick="viewImage('${e.img}')" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 cursor-pointer">` : `
+                        ${e.img ? `<img src="${e.img}" onclick="viewImage(this.src)" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 cursor-pointer">` : `
                         <div class="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-xs font-bold text-ryukyu-600 shrink-0 border border-slate-100">${escapeHtml(e.date)}</div>`}
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center flex-wrap gap-1.5">
@@ -2219,7 +2227,7 @@
                 return `
                     <div class="p-3.5 rounded-2xl bg-slate-50 border ${g.isTaxFree ? 'border-coral-200' : 'border-slate-100'} space-y-2.5">
                         <div class="flex items-start gap-3">
-                            ${g.img ? `<img src="${g.img}" onclick="viewImage('${g.img}')" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 cursor-pointer">` : ''}
+                            ${g.img ? `<img src="${g.img}" onclick="viewImage(this.src)" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 cursor-pointer">` : ''}
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center flex-wrap gap-1.5">
                                     <span class="text-sm font-bold text-slate-900">${escapeHtml(g.note)}</span>
@@ -2424,6 +2432,11 @@
             showToast('已清除對話紀錄');
         }
 
+        function speakHistoryItem(id) {
+            const item = (state.transHistory || []).find(h => h.id === id);
+            if (item && item.ja) speakText(item.ja);
+        }
+
         function renderTransHistory() {
             const wrap = document.getElementById('trans-history-wrap');
             const list = document.getElementById('trans-history-list');
@@ -2435,12 +2448,11 @@
             wrap.classList.remove('hidden');
             list.innerHTML = state.transHistory.map(h => {
                 const isJa2Zh = h.dir === 'ja2zh';
-                const safeJa = (h.ja || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                 return `
                     <div class="p-2.5 rounded-2xl ${isJa2Zh ? 'bg-coral-50/70 border border-coral-100' : 'bg-ryukyu-50/70 border border-ryukyu-100'} text-xs space-y-1">
                         <div class="flex items-center justify-between gap-2">
                             <span class="font-bold ${isJa2Zh ? 'text-coral-700' : 'text-ryukyu-700'}">${isJa2Zh ? '🇯🇵 對方說 → 🇹🇼 中文' : '🇹🇼 我說 → 🇯🇵 日文'}</span>
-                            ${h.ja ? `<button type="button" onclick="speakText('${safeJa}')" class="text-[11px] font-bold bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded-full active:scale-95">🔊 日文</button>` : ''}
+                            ${h.ja ? `<button type="button" onclick="speakHistoryItem(${h.id})" class="text-[11px] font-bold bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded-full active:scale-95">🔊 日文</button>` : ''}
                         </div>
                         <div class="text-slate-500">${escapeHtml(h.src)}</div>
                         <div class="text-sm font-black text-slate-900">${escapeHtml(h.dst)}</div>
@@ -2666,10 +2678,15 @@
             speechRecognition.interimResults = true;
             speechRecognition.continuous = false;
 
+            let voiceSessionTranscript = '';
+            let voiceSessionTranslated = false;
+
             speechRecognition.onstart = () => {
                 isListeningVoice = true;
+                voiceSessionTranscript = '';
+                voiceSessionTranslated = false;
                 resetVoiceBtnStyles();
-                if (activeVoiceLang === 'ja-JP') {
+                if (speechRecognition.lang === 'ja-JP') {
                     const jaBtn = document.getElementById('voice-ja-btn');
                     jaBtn.className = 'flex items-center justify-center gap-1.5 bg-red-500 text-white border border-red-500 font-bold py-2.5 px-3 rounded-2xl text-xs animate-pulse active:scale-95 transition';
                     document.getElementById('voice-ja-label').textContent = '正在聽日文...';
@@ -2687,12 +2704,15 @@
                     transcript += event.results[i][0].transcript;
                     if (event.results[i].isFinal) isFinal = true;
                 }
-                if (transcript.trim()) {
-                    document.getElementById('trans-input').value = transcript.trim();
+                const clean = transcript.trim();
+                if (clean) {
+                    voiceSessionTranscript = clean;
+                    document.getElementById('trans-input').value = clean;
                     invalidateTransCache();
                     if (isFinal) {
-                        if (activeVoiceLang === 'ja-JP') {
-                            translateJaToZh(transcript.trim());
+                        voiceSessionTranslated = true;
+                        if (speechRecognition.lang === 'ja-JP') {
+                            translateJaToZh(clean);
                         } else {
                             translateZhToJa(false);
                         }
@@ -2709,9 +2729,19 @@
             };
 
             speechRecognition.onend = () => {
+                const finishedLang = speechRecognition.lang;
                 isListeningVoice = false;
                 activeVoiceLang = null;
                 resetVoiceBtnStyles();
+                // Fallback for iOS Safari where speech ends with interim text but no isFinal event
+                if (voiceSessionTranscript && !voiceSessionTranslated) {
+                    voiceSessionTranslated = true;
+                    if (finishedLang === 'ja-JP') {
+                        translateJaToZh(voiceSessionTranscript);
+                    } else {
+                        translateZhToJa(false);
+                    }
+                }
             };
         }
 
