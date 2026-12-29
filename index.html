@@ -284,48 +284,86 @@
                 </div>
             </details>
 
-            <!-- Onion Layering Card -->
-            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
-                <div class="flex items-center gap-2 mb-3">
-                    <span class="w-7 h-7 rounded-xl bg-ryukyu-50 text-ryukyu-600 flex items-center justify-center text-sm font-bold">衣</span>
-                    <h3 class="font-bold text-slate-900">洋蔥式穿搭建議</h3>
+            <!-- Onion Layering Card (Collapsible, default collapsed) -->
+            <details class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden group">
+                <summary class="px-5 py-4 flex items-center justify-between cursor-pointer select-none">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-xl bg-ryukyu-50 text-ryukyu-600 flex items-center justify-center text-sm font-bold">衣</span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm">洋蔥式穿搭建議</h3>
+                            <p class="text-[11px] text-slate-500">防風外套必備，室內暖氣強方便穿脫</p>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </summary>
+                <div class="px-5 pb-5 pt-3 border-t border-slate-100">
+                    <p class="text-xs text-slate-500 mb-3 leading-relaxed">沖繩跨年類似台灣秋末初冬，關鍵不在低溫而是<strong class="text-slate-700">海風大</strong>與<strong class="text-slate-700">室內暖氣強</strong>，方便穿脫最重要。</p>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50">
+                            <span class="shrink-0 bg-ryukyu-100 text-ryukyu-700 text-xs font-bold px-2 py-0.5 rounded-lg mt-0.5">內層</span>
+                            <span class="text-slate-700">短袖 T 恤或薄長袖（進百貨、居酒屋有暖氣才不會熱）</span>
+                        </div>
+                        <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50">
+                            <span class="shrink-0 bg-ryukyu-100 text-ryukyu-700 text-xs font-bold px-2 py-0.5 rounded-lg mt-0.5">中層</span>
+                            <span class="text-slate-700">大學 T、帽 T 或針織開襟衫（早晚保暖用）</span>
+                        </div>
+                        <div class="flex items-start gap-3 p-3 rounded-2xl bg-coral-50 border border-coral-100">
+                            <span class="shrink-0 bg-coral-500 text-white text-xs font-bold px-2 py-0.5 rounded-lg mt-0.5">外層</span>
+                            <span class="text-slate-800 font-medium">防風外套／輕量夾克必備！（海邊擋風比厚羽絨實用）</span>
+                        </div>
+                        <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50">
+                            <span class="shrink-0 bg-slate-200 text-slate-700 text-xs font-bold px-2 py-0.5 rounded-lg mt-0.5">下身</span>
+                            <span class="text-slate-700">長褲＋好走的包鞋（不建議涼鞋，海風吹腳會冷）</span>
+                        </div>
+                    </div>
                 </div>
-                <p class="text-xs text-slate-500 mb-3 leading-relaxed">沖繩跨年類似台灣秋末初冬，關鍵不在低溫而是<strong class="text-slate-700">海風大</strong>與<strong class="text-slate-700">室內暖氣強</strong>，方便穿脫最重要。</p>
-                <div class="space-y-2 text-sm">
-                    <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50">
-                        <span class="shrink-0 bg-ryukyu-100 text-ryukyu-700 text-xs font-bold px-2 py-0.5 rounded-lg mt-0.5">內層</span>
-                        <span class="text-slate-700">短袖 T 恤或薄長袖（進百貨、居酒屋有暖氣才不會熱）</span>
-                    </div>
-                    <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50">
-                        <span class="shrink-0 bg-ryukyu-100 text-ryukyu-700 text-xs font-bold px-2 py-0.5 rounded-lg mt-0.5">中層</span>
-                        <span class="text-slate-700">大學 T、帽 T 或針織開襟衫（早晚保暖用）</span>
-                    </div>
-                    <div class="flex items-start gap-3 p-3 rounded-2xl bg-coral-50 border border-coral-100">
-                        <span class="shrink-0 bg-coral-500 text-white text-xs font-bold px-2 py-0.5 rounded-lg mt-0.5">外層</span>
-                        <span class="text-slate-800 font-medium">防風外套／輕量夾克必備！（海邊擋風比厚羽絨實用）</span>
-                    </div>
-                    <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50">
-                        <span class="shrink-0 bg-slate-200 text-slate-700 text-xs font-bold px-2 py-0.5 rounded-lg mt-0.5">下身</span>
-                        <span class="text-slate-700">長褲＋好走的包鞋（不建議涼鞋，海風吹腳會冷）</span>
-                    </div>
-                </div>
-            </div>
+            </details>
 
-            <!-- Packing Checklist -->
-            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
-                <div class="flex items-center justify-between mb-3">
-                    <div class="flex items-center gap-2">
-                        <span class="w-7 h-7 rounded-xl bg-ryukyu-50 text-ryukyu-600 flex items-center justify-center text-sm font-bold">✓</span>
-                        <h3 class="font-bold text-slate-900">行前必備行李清單</h3>
+            <!-- Packing Checklist (Collapsible, default collapsed) -->
+            <details class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden group">
+                <summary class="px-5 py-4 flex items-center justify-between cursor-pointer select-none gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-7 h-7 rounded-xl bg-ryukyu-50 text-ryukyu-600 flex items-center justify-center text-sm font-bold shrink-0">✓</span>
+                        <h3 class="font-bold text-slate-900 text-sm truncate">行前必備行李清單</h3>
                     </div>
-                    <span id="checklist-progress" class="text-xs font-bold text-ryukyu-600 bg-ryukyu-50 px-2.5 py-1 rounded-full">0 / 0</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="checklist-progress" class="text-xs font-bold text-ryukyu-600 bg-ryukyu-50 px-2.5 py-0.5 rounded-full">0 / 0</span>
+                        <svg class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </div>
+                </summary>
+                <div class="px-5 pb-5 pt-3 border-t border-slate-100">
+                    <div id="checklist-container" class="space-y-2"></div>
+                    <div class="flex gap-2 mt-4 pt-3 border-t border-slate-100">
+                        <input type="text" id="new-checklist-item" placeholder="新增自訂物品..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ryukyu-500">
+                        <button onclick="addChecklistItem()" class="bg-ryukyu-600 text-white text-sm font-bold px-4 py-2 rounded-xl active:scale-95 transition">新增</button>
+                    </div>
                 </div>
-                <div id="checklist-container" class="space-y-2"></div>
-                <div class="flex gap-2 mt-4 pt-3 border-t border-slate-100">
-                    <input type="text" id="new-checklist-item" placeholder="新增自訂物品..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ryukyu-500">
-                    <button onclick="addChecklistItem()" class="bg-ryukyu-600 text-white text-sm font-bold px-4 py-2 rounded-xl active:scale-95 transition">新增</button>
+            </details>
+
+            <!-- Wishlist (Collapsible, default collapsed) -->
+            <details class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden group">
+                <summary class="px-5 py-4 flex items-center justify-between cursor-pointer select-none gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-7 h-7 rounded-xl bg-coral-50 text-coral-600 flex items-center justify-center text-sm font-bold shrink-0">🎁</span>
+                        <div class="min-w-0">
+                            <h3 class="font-bold text-slate-900 text-sm truncate">願望清單</h3>
+                            <p class="text-[11px] text-slate-500">想買的藥妝、伴手禮或好物記錄</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="wishlist-progress" class="text-xs font-bold text-coral-600 bg-coral-50 px-2.5 py-0.5 rounded-full">0 / 0</span>
+                        <svg class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </div>
+                </summary>
+                <div class="px-5 pb-5 pt-3 border-t border-slate-100">
+                    <div id="wishlist-container" class="space-y-2"></div>
+                    <div class="flex gap-2 mt-4 pt-3 border-t border-slate-100">
+                        <input type="text" id="new-wishlist-item" placeholder="品項名稱（例：合利他命、雪鹽金楚糕）" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-coral-500">
+                        <input type="text" id="new-wishlist-qty" placeholder="數量(選填)" class="w-24 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-coral-500">
+                        <button type="button" onclick="addWishlistItem()" class="bg-coral-500 text-white text-sm font-bold px-3.5 py-2 rounded-xl shrink-0 active:scale-95 transition">新增</button>
+                    </div>
                 </div>
-            </div>
+            </details>
         </section>
 
         <!-- ==================== TAB 2: 我的記帳本 ==================== -->
@@ -743,6 +781,57 @@
                 <div id="trans-history-list" class="space-y-2 max-h-56 overflow-y-auto"></div>
             </div>
 
+            <!-- Photo Menu / Sign / Product AI Translator -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold text-slate-900">📸 拍日文菜單 / 告示牌翻譯</h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">拍照由 Gemini AI 翻成繁中並整理重點（需填 API Key）</p>
+                    </div>
+                </div>
+
+                <!-- Scenario Mode Pills -->
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" id="photo-mode-menu" onclick="setPhotoTransMode('menu')" class="py-2 rounded-xl text-xs font-bold bg-ryukyu-600 text-white transition active:scale-95">🍜 菜單翻譯</button>
+                    <button type="button" id="photo-mode-sign" onclick="setPhotoTransMode('sign')" class="py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 transition active:scale-95">🅿️ 停車/告示</button>
+                    <button type="button" id="photo-mode-product" onclick="setPhotoTransMode('product')" class="py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 transition active:scale-95">🛍️ 藥妝/商品</button>
+                </div>
+
+                <!-- Camera / Gallery Upload -->
+                <div class="flex items-center gap-2">
+                    <label class="flex-1 flex items-center justify-center gap-2 bg-ryukyu-50 text-ryukyu-700 border border-dashed border-ryukyu-300 rounded-2xl py-3 px-3 text-sm font-bold cursor-pointer active:scale-98 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span>拍菜單・告示牌 / 選照片</span>
+                        <input type="file" id="photo-trans-input" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoTransUpload(event)">
+                    </label>
+                    <button type="button" id="photo-trans-btn" onclick="translatePhotoWithAI()" class="hidden bg-coral-500 text-white text-xs font-bold py-3 px-4 rounded-2xl shadow-sm active:scale-95 transition shrink-0">
+                        ✨ AI 翻譯
+                    </button>
+                </div>
+
+                <!-- Photo Preview -->
+                <div id="photo-trans-preview-wrap" class="hidden relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+                    <img id="photo-trans-preview-img" onclick="viewImage(this.src)" class="w-full h-44 object-cover cursor-pointer" alt="待翻譯照片預覽">
+                    <button type="button" onclick="clearPhotoTrans()" title="刪除照片" class="absolute top-2 right-2 bg-red-600 hover:bg-red-700 text-white w-8 h-8 rounded-full flex items-center justify-center text-lg font-black shadow-md active:scale-90 transition">×</button>
+                    <div id="photo-trans-loading" class="hidden absolute inset-0 bg-slate-900/65 backdrop-blur-xs text-white flex flex-col items-center justify-center text-xs font-bold gap-2">
+                        <div class="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        <span>Gemini AI 正在翻譯圖片內容...</span>
+                    </div>
+                </div>
+
+                <!-- Photo Translation Result -->
+                <div id="photo-trans-result-box" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="photo-trans-result-badge" class="text-[10px] font-bold bg-ryukyu-100 text-ryukyu-700 px-2.5 py-0.5 rounded-full">✨ AI 圖片翻譯</span>
+                        <button type="button" onclick="copyPhotoTransResult()" class="text-[11px] font-bold text-ryukyu-600 bg-white border border-ryukyu-200 px-2.5 py-0.5 rounded-full active:scale-95 transition">複製文字</button>
+                    </div>
+                    <div id="photo-trans-result-content" class="text-xs text-slate-800 leading-relaxed space-y-1.5 whitespace-pre-wrap break-words"></div>
+                </div>
+            </div>
+
             <!-- Point-and-Show Cards Filter -->
             <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
                 <p class="text-xs text-slate-500 mb-3">常用指指點點卡（離線可用）：可點 <strong class="text-ryukyu-600">🔊 聽發音</strong> 或點擊卡片 <strong class="text-ryukyu-600">全螢幕放大</strong>。</p>
@@ -1069,6 +1158,7 @@
             rentalMemo: { company: '', pickupReturn: '', notes: '' },
             transHistory: [],
             checklist: [],
+            wishlist: [],
             personalExpenses: [],
             groupExpenses: [],
             expFilter: 'ALL',
@@ -1088,6 +1178,9 @@
 
         let currentPersonalReceipt = null;
         let currentGroupReceipt = null;
+        let currentPhotoTransData = null;
+        let photoTransMode = 'menu';
+        let lastPhotoTransRawText = '';
         let personalTaxManuallyUnchecked = false;
         let groupTaxManuallyUnchecked = false;
         let currentPersonalPayment = 'cash';
@@ -1136,6 +1229,7 @@
             if (!state.weatherCache || typeof state.weatherCache !== 'object') state.weatherCache = {};
             if (!state.rentalMemo || typeof state.rentalMemo !== 'object') state.rentalMemo = { company: '', pickupReturn: '', notes: '' };
             if (!Array.isArray(state.transHistory)) state.transHistory = [];
+            if (!Array.isArray(state.wishlist)) state.wishlist = [];
             if (!Array.isArray(state.personalExpenses)) state.personalExpenses = [];
             if (!Array.isArray(state.groupExpenses)) state.groupExpenses = [];
         }
@@ -1454,6 +1548,7 @@
                 ttsRate: state.ttsRate,
                 rentalMemo: state.rentalMemo,
                 checklist: state.checklist,
+                wishlist: state.wishlist,
                 personalExpenses: state.personalExpenses,
                 groupExpenses: state.groupExpenses,
                 transHistory: state.transHistory
@@ -1490,6 +1585,7 @@
                     if (typeof data.ttsRate === 'number') state.ttsRate = data.ttsRate;
                     if (data.rentalMemo && typeof data.rentalMemo === 'object') state.rentalMemo = data.rentalMemo;
                     if (Array.isArray(data.checklist)) state.checklist = data.checklist;
+                    if (Array.isArray(data.wishlist)) state.wishlist = data.wishlist;
                     if (Array.isArray(data.personalExpenses)) state.personalExpenses = data.personalExpenses;
                     if (Array.isArray(data.groupExpenses)) state.groupExpenses = data.groupExpenses;
                     if (Array.isArray(data.transHistory)) state.transHistory = data.transHistory;
@@ -1499,6 +1595,7 @@
                     loadRentalMemoUI();
                     updateTtsRateUI();
                     renderChecklist();
+                    renderWishlist();
                     renderPersonalExpenses();
                     renderGroupExpenses();
                     renderTransHistory();
@@ -1602,6 +1699,48 @@
         function deleteChecklist(id) {
             state.checklist = state.checklist.filter(i => i.id !== id);
             saveState(); renderChecklist();
+        }
+
+        // ==================== TAB 1: WISHLIST ====================
+        function renderWishlist() {
+            const container = document.getElementById('wishlist-container');
+            const doneCount = state.wishlist.filter(i => i.done).length;
+            document.getElementById('wishlist-progress').textContent = `${doneCount} / ${state.wishlist.length}`;
+            if (state.wishlist.length === 0) {
+                container.innerHTML = `<div class="text-center py-4 text-slate-400 text-xs">還沒有願望清單，可在下方新增想買的品項</div>`;
+                return;
+            }
+            container.innerHTML = state.wishlist.map(item => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl ${item.done ? 'bg-slate-50' : 'bg-white border border-slate-100'} transition">
+                    <label class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleWishlist(${item.id})" class="w-5 h-5 accent-coral-500 rounded shrink-0">
+                        <span class="text-sm truncate ${item.done ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${escapeHtml(item.text)}</span>
+                        ${item.qty ? `<span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${item.done ? 'bg-slate-200 text-slate-400' : 'bg-coral-50 text-coral-600'}">× ${escapeHtml(item.qty)}</span>` : ''}
+                    </label>
+                    <button type="button" onclick="deleteWishlist(${item.id})" class="text-slate-300 hover:text-coral-500 px-1.5 text-lg leading-none shrink-0">×</button>
+                </div>
+            `).join('');
+        }
+        function toggleWishlist(id) {
+            const item = state.wishlist.find(i => i.id === id);
+            if (item) { item.done = !item.done; saveState(); renderWishlist(); }
+        }
+        function addWishlistItem() {
+            const itemInput = document.getElementById('new-wishlist-item');
+            const qtyInput = document.getElementById('new-wishlist-qty');
+            const text = itemInput.value.trim();
+            const qty = qtyInput.value.trim();
+            if (!text) { showToast('請輸入願望品項名稱'); return; }
+            state.wishlist.push({ id: Date.now(), text, qty, done: false });
+            itemInput.value = '';
+            qtyInput.value = '';
+            saveState();
+            renderWishlist();
+            showToast('已加入願望清單');
+        }
+        function deleteWishlist(id) {
+            state.wishlist = state.wishlist.filter(i => i.id !== id);
+            saveState(); renderWishlist();
         }
 
         // ==================== RECEIPT UPLOAD & AI SCAN (SHARED) ====================
@@ -2770,6 +2909,101 @@
             }
         }
 
+        // ==================== PHOTO MENU / SIGN AI TRANSLATOR ====================
+        function setPhotoTransMode(mode) {
+            photoTransMode = mode;
+            ['menu', 'sign', 'product'].forEach(m => {
+                const btn = document.getElementById(`photo-mode-${m}`);
+                if (!btn) return;
+                btn.className = m === mode
+                    ? 'py-2 rounded-xl text-xs font-bold bg-ryukyu-600 text-white transition active:scale-95'
+                    : 'py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 transition active:scale-95';
+            });
+        }
+
+        function handlePhotoTransUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 1000;
+                    const scale = Math.min(1, maxW / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    currentPhotoTransData = canvas.toDataURL('image/jpeg', 0.78);
+                    document.getElementById('photo-trans-preview-img').src = currentPhotoTransData;
+                    document.getElementById('photo-trans-preview-wrap').classList.remove('hidden');
+                    document.getElementById('photo-trans-btn').classList.remove('hidden');
+                    document.getElementById('photo-trans-result-box').classList.add('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearPhotoTrans() {
+            currentPhotoTransData = null;
+            lastPhotoTransRawText = '';
+            document.getElementById('photo-trans-input').value = '';
+            document.getElementById('photo-trans-preview-wrap').classList.add('hidden');
+            document.getElementById('photo-trans-btn').classList.add('hidden');
+            document.getElementById('photo-trans-result-box').classList.add('hidden');
+            showToast('已清除圖片');
+        }
+
+        function formatSimpleMarkdown(raw) {
+            const escaped = escapeHtml(raw || '');
+            return escaped.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-slate-900">$1</strong>');
+        }
+
+        function copyPhotoTransResult() {
+            if (!lastPhotoTransRawText) return;
+            copyTextToClipboard(lastPhotoTransRawText, '已複製圖片翻譯文字');
+        }
+
+        async function translatePhotoWithAI() {
+            if (!currentPhotoTransData) { showToast('請先拍照或選擇圖片'); return; }
+            if (!state.geminiApiKey) {
+                showToast('拍照翻譯需先填入 Gemini API Key，請點右上角「設定」');
+                openSettingsModal();
+                return;
+            }
+
+            const overlay = document.getElementById('photo-trans-loading');
+            const btn = document.getElementById('photo-trans-btn');
+            overlay.classList.remove('hidden');
+            btn.disabled = true;
+
+            const prompts = {
+                menu: '請將這張日本餐廳菜單圖片翻譯成台灣繁體中文，用條列方式清楚列出：品項中文名稱（可括號附日文關鍵字）、價格（日圓）、以及食材／辣度／注意事項（例如是否含牛、豬、酒或點餐限制）。最後若有招牌推薦也請簡短標註。',
+                sign: '請將這張日本停車收費牌或告示牌圖片翻譯成台灣繁體中文，並用條列整理最關鍵重點：收費標準（每幾分鐘多少錢）、當日上限（最大料金）與適用時段、是否標註平日／假日／年末年始（跨年）特別費率，以及任何禁止事項或注意事項。',
+                product: '請將這張日本商品／藥妝包裝圖片翻譯成台灣繁體中文，用條列重點說明：商品名稱與主要用途、使用方法／劑量、主要成分或注意事項（過敏、年齡限制等），若圖中有標價也請說明含稅與未稅價格。'
+            };
+            const modeLabels = { menu: '🍜 菜單翻譯', sign: '🅿️ 停車/告示牌翻譯', product: '🛍️ 藥妝/商品說明' };
+
+            try {
+                const base64Data = currentPhotoTransData.split(',')[1];
+                const { text, model } = await callGeminiAPI([
+                    { text: prompts[photoTransMode] || prompts.menu },
+                    { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
+                ]);
+                lastPhotoTransRawText = text;
+                document.getElementById('photo-trans-result-badge').textContent = `✨ ${modeLabels[photoTransMode] || 'AI 翻譯'} (${model})`;
+                document.getElementById('photo-trans-result-content').innerHTML = formatSimpleMarkdown(text);
+                document.getElementById('photo-trans-result-box').classList.remove('hidden');
+                showToast('✨ 圖片翻譯完成！');
+            } catch (err) {
+                showToast(`圖片翻譯失敗：${err.message || '請檢查 API Key 或網路'}`);
+            } finally {
+                overlay.classList.add('hidden');
+                btn.disabled = false;
+            }
+        }
+
         function renderJpSection() {
             const cats = ['全部', '餐廳點餐', '結帳付款', '退稅購物', '自駕加油'];
             document.getElementById('jp-category-pills').innerHTML = cats.map(c => `
@@ -2812,6 +3046,7 @@
             renderWeatherCard();
             fetchOkinawaWeather(false);
             renderChecklist();
+            renderWishlist();
             renderPersonalExpenses();
             renderGroupExpenses();
             renderJpSection();
