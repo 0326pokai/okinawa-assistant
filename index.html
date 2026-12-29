@@ -71,10 +71,16 @@
                 <p class="text-[11px] font-medium text-ryukyu-600">12/30 – 01/04 · 5人自駕行</p>
             </div>
         </div>
-        <button onclick="openSettingsModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold active:scale-95 transition">
-            <span id="header-ai-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-            <span>API 設定</span>
-        </button>
+        <div class="flex items-center gap-1.5">
+            <button onclick="openCalcModal()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-coral-50 hover:bg-coral-100 text-coral-600 border border-coral-200 text-xs font-bold active:scale-95 transition">
+                <span>🧮</span>
+                <span>比價</span>
+            </button>
+            <button onclick="openSettingsModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold active:scale-95 transition">
+                <span id="header-ai-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <span>設定</span>
+            </button>
+        </div>
     </header>
 
     <!-- Toast Notification -->
@@ -87,31 +93,45 @@
 
         <!-- ==================== TAB 1: 天氣與穿搭 ==================== -->
         <section id="tab-weather" class="tab-content active space-y-4">
-            <!-- Weather Highlight Card -->
+            <!-- Live Weather Highlight Card (Open-Meteo) -->
             <div class="bg-gradient-to-br from-ryukyu-600 to-cyan-600 rounded-3xl p-5 text-white shadow-md relative overflow-hidden">
                 <div class="absolute -right-6 -top-6 w-28 h-28 bg-white/10 rounded-full"></div>
                 <div class="relative z-10">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-1 bg-white/15 p-0.5 rounded-full">
+                            <button type="button" id="weather-city-chatan" onclick="switchWeatherCity('chatan')" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-ryukyu-700 transition">北谷</button>
+                            <button type="button" id="weather-city-naha" onclick="switchWeatherCity('naha')" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white/85 transition">那霸</button>
+                        </div>
+                        <button type="button" onclick="fetchOkinawaWeather(true)" class="text-[11px] font-bold bg-white/15 hover:bg-white/25 px-2.5 py-0.5 rounded-full active:scale-95 transition">
+                            <span id="weather-updated-at">🔄 更新即時天氣</span>
+                        </button>
+                    </div>
                     <div class="flex items-center justify-between">
                         <div>
-                            <span class="inline-block bg-white/20 text-[11px] font-medium px-2.5 py-0.5 rounded-full mb-2">那霸 · 美國村 跨年預估</span>
-                            <h2 class="text-3xl font-black tracking-tight">15°C – 22°C</h2>
+                            <div class="text-xs text-white/85 font-medium" id="weather-status-desc">載入沖繩即時天氣中...</div>
+                            <div class="flex items-baseline gap-2 mt-0.5">
+                                <h2 class="text-3xl font-black tracking-tight" id="weather-current-temp">15°C – 22°C</h2>
+                                <span class="text-xs text-white/80 font-medium" id="weather-feels-like"></span>
+                            </div>
                         </div>
-                        <div class="text-4xl">🌤️</div>
+                        <div class="text-4xl" id="weather-current-icon">🌤️</div>
                     </div>
-                    <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-white/20 text-center">
+                    <div class="grid grid-cols-3 gap-2 mt-3.5 pt-3 border-t border-white/20 text-center">
                         <div>
-                            <div class="text-[11px] text-white/80">白天高溫</div>
-                            <div class="font-bold text-sm mt-0.5">19–22°C</div>
+                            <div class="text-[11px] text-white/80">今日高低溫</div>
+                            <div class="font-bold text-sm mt-0.5" id="weather-today-range">15–22°C</div>
                         </div>
                         <div>
-                            <div class="text-[11px] text-white/80">夜晚低溫</div>
-                            <div class="font-bold text-sm mt-0.5">15–17°C</div>
+                            <div class="text-[11px] text-white/80">降雨機率</div>
+                            <div class="font-bold text-sm mt-0.5" id="weather-today-rain">--%</div>
                         </div>
                         <div>
-                            <div class="text-[11px] text-white/80">海風體感</div>
-                            <div class="font-bold text-sm mt-0.5">偏強·帶傘</div>
+                            <div class="text-[11px] text-white/80">海風風速</div>
+                            <div class="font-bold text-sm mt-0.5" id="weather-current-wind">偏強·帶傘</div>
                         </div>
                     </div>
+                    <!-- 6-Day Forecast Strip -->
+                    <div id="weather-forecast-strip" class="flex gap-2 overflow-x-auto no-scrollbar mt-3 pt-3 border-t border-white/20"></div>
                 </div>
             </div>
 
@@ -220,6 +240,50 @@
                 </div>
             </details>
 
+            <!-- 5-Person Self-Driving & Emergency Memo (Collapsible) -->
+            <details class="bg-white border border-slate-200 rounded-3xl overflow-hidden group shadow-sm">
+                <summary class="px-5 py-4 flex items-center justify-between cursor-pointer select-none">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold">🚗</span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm">5 人自駕備忘 & 緊急聯絡</h3>
+                            <p class="text-[11px] text-slate-500">租車筆記（自動存）、右駕提醒、110/119/急難專線</p>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </summary>
+                <div class="px-5 pb-4 pt-3 space-y-3 border-t border-slate-100">
+                    <!-- Driving Quick Tips -->
+                    <div class="bg-slate-50 rounded-2xl p-3 text-xs text-slate-700 space-y-1.5 leading-relaxed">
+                        <div>• <strong>右駕左行口訣</strong>：左轉小彎、右轉大彎；方向燈在右側、雨刷在左側。</div>
+                        <div>• <strong>加油槍顏色</strong>：一般租車加 <strong>紅色油槍（Regular / レギュラー）</strong>，還車前記得留加油收據。</div>
+                        <div>• <strong>高速公路</strong>：無 ETC 卡請走綠色「<strong>一般</strong>」車道抽券、出口現金/刷卡繳費。</div>
+                    </div>
+
+                    <!-- Editable Rental Car Memo -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-700">📝 租車備忘（打字自動儲存）</span>
+                            <span id="rental-saved-hint" class="text-[10px] text-emerald-600 font-bold opacity-0 transition">已儲存 ✓</span>
+                        </div>
+                        <input type="text" id="rental-company" oninput="saveRentalMemo()" placeholder="租車公司 / 取還車據點（例：OTS 臨空豐崎）" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-ryukyu-500">
+                        <input type="text" id="rental-time" oninput="saveRentalMemo()" placeholder="取車與還車時間 / 預約編號" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-ryukyu-500">
+                        <textarea id="rental-notes" rows="2" oninput="saveRentalMemo()" placeholder="備註（保險內容、客服電話、MapCode 等）..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-ryukyu-500"></textarea>
+                    </div>
+
+                    <!-- Emergency Quick Call -->
+                    <div>
+                        <div class="text-xs font-bold text-slate-700 mb-1.5">🆘 日本緊急聯絡（點擊撥號）</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="tel:110" class="flex items-center justify-center gap-1.5 bg-red-50 border border-red-200 text-red-700 font-bold py-2 rounded-xl text-xs active:scale-95 transition">🚓 報警 110</a>
+                            <a href="tel:119" class="flex items-center justify-center gap-1.5 bg-red-50 border border-red-200 text-red-700 font-bold py-2 rounded-xl text-xs active:scale-95 transition">🚑 救護/火警 119</a>
+                            <a href="tel:+81988627008" class="flex items-center justify-center gap-1 bg-ryukyu-50 border border-ryukyu-200 text-ryukyu-700 font-bold py-2 px-2 rounded-xl text-[11px] active:scale-95 transition">🇹🇼 駐沖繩分處</a>
+                            <a href="tel:+81332807917" class="flex items-center justify-center gap-1 bg-coral-50 border border-coral-200 text-coral-700 font-bold py-2 px-2 rounded-xl text-[11px] active:scale-95 transition">📞 急難救助專線</a>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
             <!-- Onion Layering Card -->
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
                 <div class="flex items-center gap-2 mb-3">
@@ -295,14 +359,15 @@
                 </div>
             </div>
 
-            <!-- Tax Refund Summary Card -->
-            <div class="bg-gradient-to-r from-coral-500 to-amber-500 rounded-3xl p-4 text-white shadow-sm flex items-center justify-between">
+            <!-- Tax Refund Summary Card (clickable to jump to Tax-Free Checklist) -->
+            <div onclick="setExpTaxFilter(true)" class="bg-gradient-to-r from-coral-500 to-amber-500 rounded-3xl p-4 text-white shadow-sm flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
                 <div>
-                    <div class="flex items-center gap-1.5 text-xs font-bold text-white/90">
+                    <div class="flex items-center gap-1.5 text-xs font-bold text-white/95">
                         <span>✈️</span>
                         <span>機場退稅清單彙總</span>
                     </div>
-                    <div class="text-xs text-white/80 mt-0.5">共有 <strong id="tax-summary-count" class="text-white text-sm">0</strong> 筆可退稅單</div>
+                    <div class="text-xs text-white/85 mt-0.5">共有 <strong id="tax-summary-count" class="text-white text-sm">0</strong> 筆可退稅單</div>
+                    <div class="text-[11px] font-bold text-white/95 bg-white/20 inline-block px-2 py-0.5 rounded-full mt-1" id="tax-checked-progress">機場核對：0 / 0</div>
                 </div>
                 <div class="text-right">
                     <div class="text-[11px] text-white/80">預估可退稅額</div>
@@ -454,12 +519,15 @@
         <!-- ==================== TAB 3: 5人團體拆帳 ==================== -->
         <section id="tab-split" class="tab-content space-y-4">
             <!-- Settlement Summary Card -->
-            <div class="bg-gradient-to-br from-coral-500 to-amber-500 rounded-3xl p-5 text-white shadow-md">
-                <div class="flex items-center justify-between mb-3">
+            <div class="bg-gradient-to-br from-coral-500 to-amber-500 rounded-3xl p-5 text-white shadow-md space-y-3">
+                <div class="flex items-center justify-between gap-2">
                     <h3 class="font-bold text-base">團體總結算（誰該給誰）</h3>
-                    <span class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full font-medium">淨額計算</span>
+                    <button type="button" onclick="copyGroupSettlementSummary()" class="text-xs font-bold bg-white/25 hover:bg-white/35 text-white px-3 py-1.5 rounded-full active:scale-95 transition">
+                        📋 複製給 LINE
+                    </button>
                 </div>
                 <div id="split-settlement-list" class="space-y-2 text-sm"></div>
+                <div id="split-transfer-plan" class="hidden pt-2.5 border-t border-white/25 space-y-1.5 text-xs"></div>
             </div>
 
             <!-- Add Group Expense -->
@@ -601,30 +669,39 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
             </a>
 
-            <!-- Instant Chinese-to-Japanese Translator + TTS + Voice Input -->
+            <!-- Bidirectional Chinese <-> Japanese Translator + Voice Input + TTS -->
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <h3 class="font-bold text-slate-900">即時中翻日 ＋ 日文語音</h3>
-                        <p class="text-[11px] text-slate-400 mt-0.5">免 API Key 可翻；有填 Gemini Key 更自然禮貌</p>
-                    </div>
-                    <button id="voice-input-btn" type="button" onclick="toggleVoiceInput()" class="hidden shrink-0 items-center gap-1 bg-coral-50 text-coral-600 border border-coral-200 font-bold px-3 py-1.5 rounded-full text-xs active:scale-95 transition">
+                <div>
+                    <h3 class="font-bold text-slate-900">雙向即時翻譯 ＋ 語音對話</h3>
+                    <p class="text-[11px] text-slate-400 mt-0.5">支援中文翻日文唸出，也能聽對方說日文即時翻成中文</p>
+                </div>
+
+                <!-- Bidirectional Voice Input Buttons (auto-shown if browser supports SpeechRecognition) -->
+                <div id="voice-input-bar" class="hidden grid-cols-2 gap-2">
+                    <button id="voice-zh-btn" type="button" onclick="toggleVoiceInput('zh-TW')" class="flex items-center justify-center gap-1.5 bg-ryukyu-50 text-ryukyu-700 border border-ryukyu-200 font-bold py-2.5 px-3 rounded-2xl text-xs active:scale-95 transition">
                         <span>🎤</span>
-                        <span id="voice-input-label">語音輸入</span>
+                        <span id="voice-zh-label">我說中文 → 日文</span>
+                    </button>
+                    <button id="voice-ja-btn" type="button" onclick="toggleVoiceInput('ja-JP')" class="flex items-center justify-center gap-1.5 bg-coral-50 text-coral-600 border border-coral-200 font-bold py-2.5 px-3 rounded-2xl text-xs active:scale-95 transition">
+                        <span>🇯🇵</span>
+                        <span id="voice-ja-label">對方說日文 → 中文</span>
                     </button>
                 </div>
 
                 <div class="relative">
-                    <textarea id="trans-input" rows="2" oninput="invalidateTransCache()" placeholder="輸入想說的中文（例如：請問可以刷卡嗎？），或直接貼日文..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-ryukyu-500"></textarea>
+                    <textarea id="trans-input" rows="2" oninput="invalidateTransCache()" placeholder="輸入中文（轉日文）或日文（轉中文），也可點上方麥克風直接說..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3 pr-9 text-sm focus:outline-none focus:ring-2 focus:ring-ryukyu-500"></textarea>
                     <button type="button" onclick="clearTransInput()" title="清除文字" class="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-slate-200/80 text-slate-500 hover:text-slate-700 text-xs font-bold flex items-center justify-center">×</button>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="translateZhToJa(false)" id="trans-btn" class="bg-ryukyu-600 text-white font-bold py-2.5 rounded-xl text-sm active:scale-95 transition">
-                        翻譯成日文
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="translateZhToJa(false)" id="trans-btn" class="bg-ryukyu-600 text-white font-bold py-2.5 rounded-xl text-xs active:scale-95 transition">
+                        中 → 日
                     </button>
-                    <button type="button" onclick="translateAndSpeak()" id="trans-speak-btn" class="bg-coral-500 text-white font-bold py-2.5 rounded-xl text-sm active:scale-95 transition">
-                        🔊 翻譯並唸日文
+                    <button type="button" onclick="translateAndSpeak()" id="trans-speak-btn" class="bg-coral-500 text-white font-bold py-2.5 rounded-xl text-xs active:scale-95 transition">
+                        🔊 中翻日唸
+                    </button>
+                    <button type="button" onclick="translateJaToZh()" id="trans-ja2zh-btn" class="bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs active:scale-95 transition">
+                        🇯🇵 日 → 中
                     </button>
                 </div>
 
@@ -637,23 +714,33 @@
                     </div>
                 </div>
 
-                <!-- Translation Result Box -->
+                <!-- Translation Result Box (supports both ZH->JA and JA->ZH) -->
                 <div id="trans-result-box" class="hidden bg-ryukyu-50 border border-ryukyu-200 rounded-2xl p-4 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                         <span id="trans-engine-badge" class="text-[10px] font-bold bg-ryukyu-100 text-ryukyu-700 px-2 py-0.5 rounded-full">翻譯結果</span>
                         <span id="trans-voice-hint" class="text-[10px] text-slate-400 truncate"></span>
                     </div>
-                    <div class="text-2xl font-black text-slate-900 leading-snug" id="trans-result-ja"></div>
+                    <div id="trans-result-sub" class="hidden text-xs text-slate-500 font-medium"></div>
+                    <div class="text-2xl font-black text-slate-900 leading-snug" id="trans-result-main"></div>
                     <div id="trans-result-romaji" class="hidden text-xs text-slate-500 font-medium"></div>
-                    <div class="flex gap-2 pt-1">
-                        <button type="button" onclick="speakText(document.getElementById('trans-result-ja').textContent)" class="flex-1 bg-ryukyu-600 text-white font-bold py-2.5 rounded-xl text-xs active:scale-95 transition">
+                    <div id="trans-result-actions" class="flex gap-2 pt-1">
+                        <button type="button" onclick="speakLastJaResult()" class="flex-1 bg-ryukyu-600 text-white font-bold py-2.5 rounded-xl text-xs active:scale-95 transition">
                             🔊 播放日文語音
                         </button>
-                        <button type="button" onclick="openJpModal(document.getElementById('trans-input').value, document.getElementById('trans-result-ja').textContent, document.getElementById('trans-result-romaji').textContent)" class="flex-1 bg-white border border-ryukyu-200 text-ryukyu-700 font-bold py-2.5 rounded-xl text-xs active:scale-95 transition">
+                        <button type="button" onclick="openLastResultModal()" class="flex-1 bg-white border border-ryukyu-200 text-ryukyu-700 font-bold py-2.5 rounded-xl text-xs active:scale-95 transition">
                             ⤢ 全螢幕給店員看
                         </button>
                     </div>
                 </div>
+            </div>
+
+            <!-- Recent Bidirectional Conversation History -->
+            <div id="trans-history-wrap" class="hidden bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-bold text-slate-700">💬 最近對話紀錄</h4>
+                    <button type="button" onclick="clearTransHistory()" class="text-[11px] text-slate-400 hover:text-red-500 font-bold">清除紀錄</button>
+                </div>
+                <div id="trans-history-list" class="space-y-2 max-h-56 overflow-y-auto"></div>
             </div>
 
             <!-- Point-and-Show Cards Filter -->
@@ -708,25 +795,221 @@
         <img id="img-viewer-src" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl" alt="收據放大圖">
     </div>
 
-    <!-- Settings / Gemini API Key Modal -->
-    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <!-- Quick Price & Tax-Free Calculator Modal -->
+    <div id="calc-modal" onclick="if(event.target===this) closeCalcModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-xl space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="font-bold text-slate-900 text-base">Gemini API Key 設定</h3>
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">🧮 快速匯率比價計算機</h3>
+                    <p class="text-[11px] text-slate-400" id="calc-rate-label">匯率：1 JPY = 0.215 TWD</p>
+                </div>
+                <button onclick="closeCalcModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">×</button>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">商品含稅標價 (JPY)</label>
+                <input type="number" id="calc-jpy-input" inputmode="numeric" placeholder="輸入日幣金額，例：8980" oninput="updateQuickCalc()" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-2xl font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-ryukyu-500">
+                <div class="flex gap-1.5 mt-2">
+                    <button type="button" onclick="addCalcAmount(500)" class="flex-1 bg-slate-100 text-slate-700 text-xs font-bold py-1.5 rounded-xl active:scale-95 transition">+500</button>
+                    <button type="button" onclick="addCalcAmount(1000)" class="flex-1 bg-slate-100 text-slate-700 text-xs font-bold py-1.5 rounded-xl active:scale-95 transition">+1000</button>
+                    <button type="button" onclick="addCalcAmount(5000)" class="flex-1 bg-slate-100 text-slate-700 text-xs font-bold py-1.5 rounded-xl active:scale-95 transition">+5000</button>
+                    <button type="button" onclick="document.getElementById('calc-jpy-input').value=''; updateQuickCalc();" class="px-3 bg-red-50 text-red-600 text-xs font-bold py-1.5 rounded-xl active:scale-95 transition">歸零</button>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <div class="flex items-center justify-between bg-slate-900 text-white rounded-2xl px-4 py-3">
+                    <span class="text-xs text-slate-300 font-medium">含稅折合台幣</span>
+                    <span class="text-xl font-black text-coral-400" id="calc-twd-total">NT$0</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="bg-ryukyu-50 border border-ryukyu-200 rounded-2xl p-3">
+                        <div class="font-bold text-ryukyu-700">10% 藥妝/一般退稅</div>
+                        <div class="text-base font-black text-slate-900 mt-1" id="calc-net10-twd">NT$0</div>
+                        <div class="text-[11px] text-slate-500" id="calc-net10-jpy">實付 ¥0（省 ¥0）</div>
+                    </div>
+                    <div class="bg-coral-50 border border-coral-200 rounded-2xl p-3">
+                        <div class="font-bold text-coral-700">8% 食品/伴手禮退稅</div>
+                        <div class="text-base font-black text-slate-900 mt-1" id="calc-net8-twd">NT$0</div>
+                        <div class="text-[11px] text-slate-500" id="calc-net8-jpy">實付 ¥0（省 ¥0）</div>
+                    </div>
+                </div>
+                <div id="calc-tax-threshold-hint" class="text-[11px] font-bold text-center py-1.5 px-3 rounded-xl bg-slate-100 text-slate-500">
+                    輸入金額即時判斷是否達 ¥5,000 未稅退稅門檻
+                </div>
+            </div>
+            <button type="button" onclick="sendCalcToPersonalExpense()" class="w-full bg-ryukyu-600 text-white font-bold py-3 rounded-2xl text-sm active:scale-95 transition">
+                ＋ 確定購買，帶入我的記帳本
+            </button>
+        </div>
+    </div>
+
+    <!-- Edit Personal Expense Modal -->
+    <div id="edit-personal-modal" onclick="if(event.target===this) closeEditPersonalModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-xl space-y-3 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-900 text-base">✏️ 編輯個人消費</h3>
+                <button onclick="closeEditPersonalModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">×</button>
+            </div>
+            <input type="hidden" id="edit-exp-id">
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-500 mb-1">日期</label>
+                    <select id="edit-exp-date" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium">
+                        <option value="12/30">12/30 (三)</option>
+                        <option value="12/31">12/31 (四)</option>
+                        <option value="01/01">01/01 (五)</option>
+                        <option value="01/02">01/02 (六)</option>
+                        <option value="01/03">01/03 (日)</option>
+                        <option value="01/04">01/04 (一)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-500 mb-1">分類</label>
+                    <select id="edit-exp-category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium">
+                        <option value="餐飲">🍜 餐飲</option>
+                        <option value="購物">🛍️ 購物</option>
+                        <option value="交通">🚗 交通</option>
+                        <option value="景點/其他">🎡 景點/其他</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-1">項目備註 / 店家</label>
+                <input type="text" id="edit-exp-note" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-1">含稅金額 (JPY)</label>
+                <input type="number" id="edit-exp-amount" inputmode="numeric" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-base font-bold">
+            </div>
+            <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-1">付款方式</label>
+                <select id="edit-exp-payment" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold">
+                    <option value="cash">💵 現金</option>
+                    <option value="credit">💳 信用卡</option>
+                </select>
+            </div>
+            <div class="bg-coral-50/70 border border-coral-200 rounded-2xl p-3 space-y-2">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" id="edit-exp-taxfree" onchange="document.getElementById('edit-exp-taxrate-wrap').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-coral-500">
+                    <span class="text-xs font-bold text-slate-800">✈️ 可機場退稅</span>
+                </label>
+                <div id="edit-exp-taxrate-wrap" class="hidden">
+                    <select id="edit-exp-taxrate" class="w-full bg-white border border-coral-200 rounded-xl px-3 py-1.5 text-xs font-bold">
+                        <option value="10">10% 一般/藥妝</option>
+                        <option value="8">8% 食品/飲料</option>
+                    </select>
+                </div>
+            </div>
+            <button type="button" onclick="saveEditPersonalExpense()" class="w-full bg-ryukyu-600 text-white font-bold py-2.5 rounded-xl text-sm active:scale-95 transition">儲存修改</button>
+        </div>
+    </div>
+
+    <!-- Edit Group Expense Modal -->
+    <div id="edit-group-modal" onclick="if(event.target===this) closeEditGroupModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-xl space-y-3 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-900 text-base">✏️ 編輯團體消費</h3>
+                <button onclick="closeEditGroupModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">×</button>
+            </div>
+            <input type="hidden" id="edit-group-id">
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-500 mb-1">日期</label>
+                    <select id="edit-group-date" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium">
+                        <option value="12/30">12/30 (三)</option>
+                        <option value="12/31">12/31 (四)</option>
+                        <option value="01/01">01/01 (五)</option>
+                        <option value="01/02">01/02 (六)</option>
+                        <option value="01/03">01/03 (日)</option>
+                        <option value="01/04">01/04 (一)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-500 mb-1">誰先代墊</label>
+                    <select id="edit-group-payer" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium">
+                        <option value="us">我們夫妻 (2人)</option>
+                        <option value="friends">朋友夫妻 (2人)</option>
+                        <option value="solo">單身友人 (1人)</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-1">項目名稱</label>
+                <input type="text" id="edit-group-note" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-500 mb-1">總金額 (JPY)</label>
+                    <input type="number" id="edit-group-amount" inputmode="numeric" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-base font-bold">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-500 mb-1">付款方式</label>
+                    <select id="edit-group-payment" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold">
+                        <option value="cash">💵 現金</option>
+                        <option value="credit">💳 信用卡</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-[11px] font-medium text-slate-500 mb-1">參與分攤組別</label>
+                <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+                    <label class="flex items-center justify-center gap-1 bg-slate-50 border border-slate-200 rounded-xl py-2 cursor-pointer">
+                        <input type="checkbox" id="edit-group-part-us" class="accent-ryukyu-600">
+                        <span>我們(2)</span>
+                    </label>
+                    <label class="flex items-center justify-center gap-1 bg-slate-50 border border-slate-200 rounded-xl py-2 cursor-pointer">
+                        <input type="checkbox" id="edit-group-part-friends" class="accent-ryukyu-600">
+                        <span>朋友(2)</span>
+                    </label>
+                    <label class="flex items-center justify-center gap-1 bg-slate-50 border border-slate-200 rounded-xl py-2 cursor-pointer">
+                        <input type="checkbox" id="edit-group-part-solo" class="accent-ryukyu-600">
+                        <span>單身(1)</span>
+                    </label>
+                </div>
+            </div>
+            <label class="flex items-center gap-2 bg-coral-50/70 border border-coral-200 rounded-xl p-2.5 cursor-pointer">
+                <input type="checkbox" id="edit-group-taxfree" class="w-4 h-4 accent-coral-500">
+                <span class="text-xs font-bold text-slate-800">✈️ 可機場退稅</span>
+            </label>
+            <button type="button" onclick="saveEditGroupExpense()" class="w-full bg-coral-500 text-white font-bold py-2.5 rounded-xl text-sm active:scale-95 transition">儲存修改</button>
+        </div>
+    </div>
+
+    <!-- Settings / Gemini API Key & Data Backup Modal -->
+    <div id="settings-modal" onclick="if(event.target===this) closeSettingsModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-900 text-base">設定與資料備份</h3>
                 <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">×</button>
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key（選填）</label>
                 <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ryukyu-500">
                 <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">
-                    填入後可解鎖：<strong>① 拍收據自動抓金額與店名</strong>、<strong>② 更自然的 AI 禮貌日文翻譯</strong>。<br>
-                    （沒填 Key 也能使用內建免費中翻日）。金鑰僅存在本機 <code>localStorage</code>。
+                    填入後可解鎖：<strong>① 拍收據自動抓金額與店名</strong>、<strong>② 更自然的 AI 雙向日文翻譯</strong>。<br>
+                    （沒填 Key 也能使用內建免費雙向翻譯）。金鑰僅存在本機 <code>localStorage</code>。
                 </p>
                 <div id="api-test-result" class="hidden mt-2.5 text-xs font-bold rounded-xl px-3 py-2 leading-relaxed"></div>
             </div>
             <div class="flex gap-2">
                 <button type="button" id="api-test-btn" onclick="testGeminiApiKey()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm active:scale-95 transition">🔍 測試連線</button>
                 <button type="button" onclick="saveSettings()" class="flex-1 bg-ryukyu-600 text-white font-bold py-2.5 rounded-xl text-sm active:scale-95 transition">儲存設定</button>
+            </div>
+
+            <!-- Backup & Restore Section -->
+            <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                <div>
+                    <div class="text-xs font-bold text-slate-800">📦 記帳與行程資料備份 / 還原</div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">可定期匯出 JSON 傳給另一半同步，或防誤清瀏覽器資料（匯出檔不含你的 API Key）。</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="exportBackupJSON()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold py-2.5 rounded-xl text-xs active:scale-95 transition">
+                        ⬇️ 匯出備份檔
+                    </button>
+                    <label class="flex items-center justify-center bg-ryukyu-50 hover:bg-ryukyu-100 text-ryukyu-700 border border-ryukyu-200 font-bold py-2.5 rounded-xl text-xs cursor-pointer active:scale-95 transition">
+                        <span>⬆️ 匯入還原</span>
+                        <input type="file" id="import-backup-input" accept="application/json,.json" class="hidden" onchange="importBackupJSON(event)">
+                    </label>
+                </div>
             </div>
         </div>
     </div>
@@ -751,7 +1034,13 @@
             { id: 8, text: '日幣現金 & 高回饋信用卡', done: false }
         ];
 
+        const WEATHER_CITIES = {
+            chatan: { name: '北谷', lat: 26.3281, lon: 127.7467 },
+            naha: { name: '那霸', lat: 26.2124, lon: 127.6883 }
+        };
+
         const JP_PHRASES = [
+            { cat: '餐廳點餐', zh: '我們有五位大人', ja: '大人5名です。', romaji: 'Otona go-mei desu.' },
             { cat: '餐廳點餐', zh: '有中文菜單嗎？', ja: '中国語のメニューはありますか？', romaji: 'Chūgokugo no menyū wa arimasu ka?' },
             { cat: '餐廳點餐', zh: '麻煩給我五杯水', ja: 'お水を5つください。', romaji: 'Omizu o itsutsu kudasai.' },
             { cat: '餐廳點餐', zh: '請不要加冰塊', ja: '氷なしでお願いします。', romaji: 'Kōri nashi de onegai shimasu.' },
@@ -763,13 +1052,22 @@
             { cat: '退稅購物', zh: '請問是先付含稅價，去機場退稅嗎？', ja: '税込で払って空港で還付ですか？', romaji: 'Zeikomi de haratte kūkō de kanpu desu ka?' },
             { cat: '退稅購物', zh: '請問這個多少錢？', ja: 'これはいくらですか？', romaji: 'Kore wa ikura desu ka?' },
             { cat: '退稅購物', zh: '請給我一個提袋', ja: '袋をください。', romaji: 'Fukuro o kudasai.' },
-            { cat: '退稅購物', zh: '有新的庫存嗎？', ja: '新しい在庫はありますか？', romaji: 'Atarashii zaiko wa arimasu ka?' }
+            { cat: '退稅購物', zh: '有新的庫存嗎？', ja: '新しい在庫はありますか？', romaji: 'Atarashii zaiko wa arimasu ka?' },
+            { cat: '自駕加油', zh: '請加滿普通無鉛汽油（Regular）', ja: 'レギュラー満タンでお願いします。', romaji: 'Regyurā mantan de onegai shimasu.' },
+            { cat: '自駕加油', zh: '請問停車場在哪裡？', ja: '駐車場はどこですか？', romaji: 'Chūshajō wa doko desu ka?' },
+            { cat: '自駕加油', zh: '請問有配合折抵停車費嗎？', ja: '駐車券の割引はありますか？', romaji: 'Chūshaken no waribiki wa arimasu ka?' },
+            { cat: '自駕加油', zh: '麻煩給我加油/停車收據', ja: '領収書をいただけますか？', romaji: 'Ryōshūsho o itadakemasu ka?' },
+            { cat: '自駕加油', zh: '我們要還車了，油已加滿', ja: '返却をお願いします。ガソリンは満タンです。', romaji: 'Henkyaku o onegai shimasu. Gasorin wa mantan desu.' }
         ];
 
         let state = {
             exchangeRate: 0.215,
             geminiApiKey: '',
             ttsRate: 0.9,
+            weatherCity: 'chatan',
+            weatherCache: {},
+            rentalMemo: { company: '', pickupReturn: '', notes: '' },
+            transHistory: [],
             checklist: [],
             personalExpenses: [],
             groupExpenses: [],
@@ -781,10 +1079,12 @@
         const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
         let cachedWorkingGeminiModel = null;
         let lastTransSource = '';
+        let lastTransDir = 'zh2ja';
         let lastTransResult = null;
         let cachedJaVoice = null;
         let speechRecognition = null;
         let isListeningVoice = false;
+        let activeVoiceLang = null;
 
         let currentPersonalReceipt = null;
         let currentGroupReceipt = null;
@@ -832,6 +1132,21 @@
                 state.checklist = DEFAULT_CHECKLIST;
             }
             if (!state.checklist || state.checklist.length === 0) state.checklist = DEFAULT_CHECKLIST;
+            if (!state.weatherCity || !WEATHER_CITIES[state.weatherCity]) state.weatherCity = 'chatan';
+            if (!state.weatherCache || typeof state.weatherCache !== 'object') state.weatherCache = {};
+            if (!state.rentalMemo || typeof state.rentalMemo !== 'object') state.rentalMemo = { company: '', pickupReturn: '', notes: '' };
+            if (!Array.isArray(state.transHistory)) state.transHistory = [];
+            if (!Array.isArray(state.personalExpenses)) state.personalExpenses = [];
+            if (!Array.isArray(state.groupExpenses)) state.groupExpenses = [];
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         function saveState() {
@@ -971,16 +1286,20 @@
             }
         }
 
-        function copyAddress(addr) {
+        function copyTextToClipboard(text, successMsg) {
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(addr).then(() => {
-                    showToast('已複製住宿地址');
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(successMsg);
                 }).catch(() => {
-                    fallbackCopyText(addr, '已複製住宿地址');
+                    fallbackCopyText(text, successMsg);
                 });
             } else {
-                fallbackCopyText(addr, '已複製住宿地址');
+                fallbackCopyText(text, successMsg);
             }
+        }
+
+        function copyAddress(addr) {
+            copyTextToClipboard(addr, '已複製住宿地址');
         }
 
         function fallbackCopyText(text, successMsg) {
@@ -991,6 +1310,265 @@
             document.execCommand('copy');
             document.body.removeChild(ta);
             showToast(successMsg);
+        }
+
+        // ==================== LIVE OKINAWA WEATHER (OPEN-METEO) ====================
+        function getWeatherMeta(code) {
+            const c = Number(code);
+            if (c === 0) return { icon: '☀️', label: '晴朗無雲' };
+            if (c <= 2) return { icon: '🌤️', label: '晴時多雲' };
+            if (c === 3) return { icon: '☁️', label: '陰天多雲' };
+            if (c === 45 || c === 48) return { icon: '🌫️', label: '有霧' };
+            if (c >= 51 && c <= 57) return { icon: '🌦️', label: '毛毛細雨' };
+            if (c >= 61 && c <= 67) return { icon: '🌧️', label: '有雨・帶傘' };
+            if (c >= 80 && c <= 82) return { icon: '🌦️', label: '短暫陣雨' };
+            if (c >= 95) return { icon: '⛈️', label: '雷陣雨' };
+            return { icon: '⛅', label: '多雲時晴' };
+        }
+
+        function switchWeatherCity(city) {
+            if (!WEATHER_CITIES[city]) return;
+            state.weatherCity = city;
+            saveState();
+            renderWeatherCard();
+            const cached = state.weatherCache[city];
+            const isStale = !cached || (Date.now() - (cached.fetchedAt || 0)) > 30 * 60 * 1000;
+            if (isStale) fetchOkinawaWeather(false);
+        }
+
+        async function fetchOkinawaWeather(showNotice = false) {
+            const city = state.weatherCity || 'chatan';
+            const info = WEATHER_CITIES[city];
+            const btnLabel = document.getElementById('weather-updated-at');
+            if (btnLabel) btnLabel.textContent = '更新中...';
+
+            try {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${info.lat}&longitude=${info.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Asia%2FTokyo&forecast_days=7`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                state.weatherCache[city] = {
+                    fetchedAt: Date.now(),
+                    current: data.current,
+                    daily: data.daily
+                };
+                saveState();
+                renderWeatherCard();
+                if (showNotice) showToast(`已更新${info.name}即時天氣`);
+            } catch (e) {
+                renderWeatherCard();
+                if (showNotice) showToast('目前離線或無法更新天氣，顯示暫存資料');
+            }
+        }
+
+        function renderWeatherCard() {
+            const city = state.weatherCity || 'chatan';
+            const info = WEATHER_CITIES[city];
+            const chatanBtn = document.getElementById('weather-city-chatan');
+            const nahaBtn = document.getElementById('weather-city-naha');
+            if (chatanBtn && nahaBtn) {
+                chatanBtn.className = city === 'chatan' ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-ryukyu-700 transition' : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white/85 transition';
+                nahaBtn.className = city === 'naha' ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-ryukyu-700 transition' : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white/85 transition';
+            }
+
+            const cached = state.weatherCache[city];
+            if (!cached || !cached.current || !cached.daily) {
+                document.getElementById('weather-status-desc').textContent = `${info.name} · 跨年氣候預估（點擊右上更新）`;
+                document.getElementById('weather-updated-at').textContent = '🔄 更新即時天氣';
+                return;
+            }
+
+            const cur = cached.current;
+            const daily = cached.daily;
+            const meta = getWeatherMeta(cur.weather_code);
+            const windKmh = Math.round(cur.wind_speed_10m || 0);
+            const windTag = windKmh >= 22 ? `${windKmh}km/h 強風` : `${windKmh}km/h`;
+
+            const d = new Date(cached.fetchedAt);
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            document.getElementById('weather-updated-at').textContent = `🔄 ${hh}:${mm} 更新`;
+            document.getElementById('weather-status-desc').textContent = `${info.name}即時 · ${meta.label}`;
+            document.getElementById('weather-current-temp').textContent = `${Math.round(cur.temperature_2m)}°C`;
+            document.getElementById('weather-feels-like').textContent = `體感 ${Math.round(cur.apparent_temperature)}°C`;
+            document.getElementById('weather-current-icon').textContent = meta.icon;
+
+            const todayMin = Math.round(daily.temperature_2m_min?.[0] ?? 15);
+            const todayMax = Math.round(daily.temperature_2m_max?.[0] ?? 21);
+            const todayRain = Math.round(daily.precipitation_probability_max?.[0] ?? 0);
+            document.getElementById('weather-today-range').textContent = `${todayMin}–${todayMax}°C`;
+            document.getElementById('weather-today-rain').textContent = `${todayRain}%`;
+            document.getElementById('weather-current-wind').textContent = windTag;
+
+            const strip = document.getElementById('weather-forecast-strip');
+            const times = daily.time || [];
+            strip.innerHTML = times.slice(0, 6).map((iso, idx) => {
+                const md = iso.slice(5).replace('-', '/');
+                const dayMeta = getWeatherMeta(daily.weather_code?.[idx]);
+                const hi = Math.round(daily.temperature_2m_max?.[idx] ?? 0);
+                const lo = Math.round(daily.temperature_2m_min?.[idx] ?? 0);
+                const rain = Math.round(daily.precipitation_probability_max?.[idx] ?? 0);
+                return `
+                    <div class="shrink-0 w-16 bg-white/15 rounded-2xl py-2 px-1.5 text-center">
+                        <div class="text-[10px] font-bold text-white/90">${idx === 0 ? '今天' : md}</div>
+                        <div class="text-lg my-0.5">${dayMeta.icon}</div>
+                        <div class="text-[11px] font-black">${lo}–${hi}°</div>
+                        <div class="text-[10px] text-white/80">💧${rain}%</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== RENTAL CAR MEMO ====================
+        function loadRentalMemoUI() {
+            const m = state.rentalMemo || {};
+            document.getElementById('rental-company').value = m.company || '';
+            document.getElementById('rental-time').value = m.pickupReturn || '';
+            document.getElementById('rental-notes').value = m.notes || '';
+        }
+
+        let rentalSaveTimer = null;
+        function saveRentalMemo() {
+            state.rentalMemo = {
+                company: document.getElementById('rental-company').value,
+                pickupReturn: document.getElementById('rental-time').value,
+                notes: document.getElementById('rental-notes').value
+            };
+            saveState();
+            const hint = document.getElementById('rental-saved-hint');
+            if (hint) {
+                hint.classList.remove('opacity-0');
+                clearTimeout(rentalSaveTimer);
+                rentalSaveTimer = setTimeout(() => hint.classList.add('opacity-0'), 1400);
+            }
+        }
+
+        // ==================== DATA BACKUP & RESTORE (JSON) ====================
+        function exportBackupJSON() {
+            const backup = {
+                version: 2,
+                exportedAt: new Date().toISOString(),
+                exchangeRate: state.exchangeRate,
+                ttsRate: state.ttsRate,
+                rentalMemo: state.rentalMemo,
+                checklist: state.checklist,
+                personalExpenses: state.personalExpenses,
+                groupExpenses: state.groupExpenses,
+                transHistory: state.transHistory
+            };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const now = new Date();
+            const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+            a.href = url;
+            a.download = `okinawa-backup-${stamp}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('已匯出備份 JSON 檔');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!data || (!Array.isArray(data.personalExpenses) && !Array.isArray(data.groupExpenses) && !Array.isArray(data.checklist))) {
+                        throw new Error('格式不符');
+                    }
+                    if (!confirm('確定要還原這份備份嗎？目前的記帳與清單資料將會被備份檔覆蓋（你的 API Key 會保留）。')) {
+                        event.target.value = '';
+                        return;
+                    }
+                    if (typeof data.exchangeRate === 'number' && data.exchangeRate > 0) state.exchangeRate = data.exchangeRate;
+                    if (typeof data.ttsRate === 'number') state.ttsRate = data.ttsRate;
+                    if (data.rentalMemo && typeof data.rentalMemo === 'object') state.rentalMemo = data.rentalMemo;
+                    if (Array.isArray(data.checklist)) state.checklist = data.checklist;
+                    if (Array.isArray(data.personalExpenses)) state.personalExpenses = data.personalExpenses;
+                    if (Array.isArray(data.groupExpenses)) state.groupExpenses = data.groupExpenses;
+                    if (Array.isArray(data.transHistory)) state.transHistory = data.transHistory;
+
+                    saveState();
+                    document.getElementById('exchange-rate-input').value = state.exchangeRate;
+                    loadRentalMemoUI();
+                    updateTtsRateUI();
+                    renderChecklist();
+                    renderPersonalExpenses();
+                    renderGroupExpenses();
+                    renderTransHistory();
+                    updateSplitPreview();
+                    closeSettingsModal();
+                    showToast('✓ 已成功還原備份資料！');
+                } catch (err) {
+                    showToast('匯入失敗：請選擇有效的沖繩助手備份 JSON 檔');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ==================== QUICK PRICE & TAX-FREE CALCULATOR ====================
+        function openCalcModal() {
+            document.getElementById('calc-rate-label').textContent = `匯率：1 JPY = ${state.exchangeRate} TWD`;
+            document.getElementById('calc-modal').classList.remove('hidden');
+            updateQuickCalc();
+            setTimeout(() => document.getElementById('calc-jpy-input').focus(), 80);
+        }
+        function closeCalcModal() {
+            document.getElementById('calc-modal').classList.add('hidden');
+        }
+        function addCalcAmount(delta) {
+            const input = document.getElementById('calc-jpy-input');
+            const cur = parseFloat(input.value) || 0;
+            input.value = cur + delta;
+            updateQuickCalc();
+        }
+        function updateQuickCalc() {
+            const jpy = parseFloat(document.getElementById('calc-jpy-input').value) || 0;
+            const refund10 = calcRefundJPY(jpy, 10);
+            const net10 = Math.max(0, jpy - refund10);
+            const refund8 = calcRefundJPY(jpy, 8);
+            const net8 = Math.max(0, jpy - refund8);
+
+            document.getElementById('calc-twd-total').textContent = fmtTWD(jpy);
+            document.getElementById('calc-net10-twd').textContent = fmtTWD(net10);
+            document.getElementById('calc-net10-jpy').textContent = `實付 ${fmtJPY(net10)}（退 ${fmtJPY(refund10)}）`;
+            document.getElementById('calc-net8-twd').textContent = fmtTWD(net8);
+            document.getElementById('calc-net8-jpy').textContent = `實付 ${fmtJPY(net8)}（退 ${fmtJPY(refund8)}）`;
+
+            const hint = document.getElementById('calc-tax-threshold-hint');
+            if (jpy <= 0) {
+                hint.className = 'text-[11px] font-bold text-center py-1.5 px-3 rounded-xl bg-slate-100 text-slate-500';
+                hint.textContent = '輸入金額即時判斷是否達 ¥5,000 未稅退稅門檻';
+            } else if (jpy >= 5500) {
+                hint.className = 'text-[11px] font-bold text-center py-1.5 px-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200';
+                hint.textContent = '✈️ 已達 10% / 8% 機場退稅門檻（同店同日未稅滿 ¥5,000）';
+            } else if (jpy >= 5400) {
+                hint.className = 'text-[11px] font-bold text-center py-1.5 px-3 rounded-xl bg-amber-50 text-amber-700 border border-amber-200';
+                hint.textContent = '✈️ 已達 8% 食品退稅門檻（10% 商品還差 ' + fmtJPY(5500 - jpy) + '）';
+            } else {
+                hint.className = 'text-[11px] font-bold text-center py-1.5 px-3 rounded-xl bg-slate-100 text-slate-600';
+                hint.textContent = `距離退稅門檻還差約 ${fmtJPY(5500 - jpy)}（食品 ${fmtJPY(5400 - jpy)}）`;
+            }
+        }
+        function sendCalcToPersonalExpense() {
+            const jpy = parseFloat(document.getElementById('calc-jpy-input').value) || 0;
+            if (jpy <= 0) { showToast('請先輸入金額'); return; }
+            closeCalcModal();
+            switchTab('expense');
+            document.getElementById('exp-category').value = '購物';
+            document.getElementById('exp-amount').value = jpy;
+            personalTaxManuallyUnchecked = false;
+            updateExpensePreviewTWD();
+            autoCheckTaxFree('personal');
+            updatePersonalTaxPreview();
+            document.getElementById('exp-note').focus();
+            showToast(`已帶入 ${fmtJPY(jpy)} 至記帳本`);
         }
 
         // ==================== TAB 1: CHECKLIST ====================
@@ -1214,7 +1792,7 @@
             state.personalExpenses.unshift({
                 id: Date.now(), date, category, note, amount,
                 paymentMethod: currentPersonalPayment,
-                isTaxFree, taxRate,
+                isTaxFree, taxRate, taxChecked: false,
                 img: currentPersonalReceipt || null,
                 fromSplit: false
             });
@@ -1235,6 +1813,56 @@
         function deletePersonalExpense(id) {
             state.personalExpenses = state.personalExpenses.filter(e => e.id !== id);
             saveState(); renderPersonalExpenses(); showToast('已刪除該筆帳目');
+        }
+
+        function toggleTaxChecked(id) {
+            const item = state.personalExpenses.find(e => e.id === id);
+            if (!item) return;
+            item.taxChecked = !item.taxChecked;
+            saveState();
+            renderPersonalExpenses();
+            showToast(item.taxChecked ? '✓ 已標記機場退稅核對完成' : '已取消機場退稅核對標記');
+        }
+
+        function openEditPersonalModal(id) {
+            const item = state.personalExpenses.find(e => e.id === id);
+            if (!item) return;
+            document.getElementById('edit-exp-id').value = item.id;
+            document.getElementById('edit-exp-date').value = TRIP_DATES.includes(item.date) ? item.date : '12/30';
+            document.getElementById('edit-exp-category').value = item.category || '餐飲';
+            document.getElementById('edit-exp-note').value = item.note || '';
+            document.getElementById('edit-exp-amount').value = item.amount || '';
+            document.getElementById('edit-exp-payment').value = item.paymentMethod === 'credit' ? 'credit' : 'cash';
+            document.getElementById('edit-exp-taxfree').checked = Boolean(item.isTaxFree);
+            document.getElementById('edit-exp-taxrate').value = String(item.taxRate) === '8' ? '8' : '10';
+            document.getElementById('edit-exp-taxrate-wrap').classList.toggle('hidden', !item.isTaxFree);
+            document.getElementById('edit-personal-modal').classList.remove('hidden');
+        }
+
+        function closeEditPersonalModal() {
+            document.getElementById('edit-personal-modal').classList.add('hidden');
+        }
+
+        function saveEditPersonalExpense() {
+            const id = Number(document.getElementById('edit-exp-id').value);
+            const item = state.personalExpenses.find(e => e.id === id);
+            if (!item) return;
+            const amount = parseFloat(document.getElementById('edit-exp-amount').value);
+            if (!amount || amount <= 0) { showToast('請輸入有效的日幣金額'); return; }
+
+            item.date = document.getElementById('edit-exp-date').value;
+            item.category = document.getElementById('edit-exp-category').value;
+            item.note = document.getElementById('edit-exp-note').value.trim() || '未命名消費';
+            item.amount = amount;
+            item.paymentMethod = document.getElementById('edit-exp-payment').value === 'credit' ? 'credit' : 'cash';
+            item.isTaxFree = document.getElementById('edit-exp-taxfree').checked;
+            item.taxRate = item.isTaxFree ? document.getElementById('edit-exp-taxrate').value : null;
+            if (!item.isTaxFree) item.taxChecked = false;
+
+            saveState();
+            renderPersonalExpenses();
+            closeEditPersonalModal();
+            showToast('✓ 已更新該筆帳目');
         }
 
         function setExpTaxFilter(onlyTax) {
@@ -1266,12 +1894,19 @@
             document.getElementById('total-credit-jpy').textContent = fmtJPY(creditJPY);
             document.getElementById('total-credit-twd').textContent = `≈ ${fmtTWD(creditJPY)}`;
 
-            // Tax refund summary
+            // Tax refund summary + airport checklist progress
             const taxItems = state.personalExpenses.filter(e => e.isTaxFree);
+            const taxCheckedCount = taxItems.filter(e => e.taxChecked).length;
             const totalRefundJPY = taxItems.reduce((sum, e) => sum + calcRefundJPY(e.amount, e.taxRate), 0);
             document.getElementById('tax-summary-count').textContent = taxItems.length;
             document.getElementById('tax-summary-jpy').textContent = fmtJPY(totalRefundJPY);
             document.getElementById('tax-summary-twd').textContent = `≈ ${fmtTWD(totalRefundJPY)}`;
+            const checkedEl = document.getElementById('tax-checked-progress');
+            if (checkedEl) {
+                checkedEl.textContent = taxItems.length > 0 && taxCheckedCount === taxItems.length
+                    ? `✓ 機場退稅全部核對完成 (${taxCheckedCount}/${taxItems.length})`
+                    : `機場核對：${taxCheckedCount} / ${taxItems.length}（點此檢視）`;
+            }
 
             let filtered = state.expFilter === 'ALL' ? state.personalExpenses : state.personalExpenses.filter(e => e.date === state.expFilter);
             if (state.expTaxOnly) filtered = filtered.filter(e => e.isTaxFree);
@@ -1288,29 +1923,41 @@
             }
             container.innerHTML = filtered.map(e => {
                 const refund = e.isTaxFree ? calcRefundJPY(e.amount, e.taxRate) : 0;
+                const isChecked = Boolean(e.taxChecked);
                 return `
-                <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border ${e.isTaxFree ? 'border-coral-200' : 'border-slate-100'}">
-                    ${e.img ? `<img src="${e.img}" onclick="viewImage('${e.img}')" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 cursor-pointer">` : `
-                    <div class="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-xs font-bold text-ryukyu-600 shrink-0 border border-slate-100">${e.date}</div>`}
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center flex-wrap gap-1.5">
-                            <span class="text-sm font-bold text-slate-800 truncate">${e.note}</span>
-                            ${e.paymentMethod === 'credit'
-                                ? `<span class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">💳 信用卡</span>`
-                                : `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-md">💵 現金</span>`}
-                            ${e.fromSplit ? `<span class="text-[10px] font-bold bg-ryukyu-100 text-ryukyu-700 px-1.5 py-0.5 rounded-md">團體轉入</span>` : ''}
-                            ${e.isTaxFree ? `<span class="text-[10px] font-bold bg-coral-500 text-white px-1.5 py-0.5 rounded-md">✈️ 機場退稅 ${e.taxRate}%</span>` : ''}
+                <div class="p-3 rounded-2xl bg-slate-50 border ${e.isTaxFree ? (isChecked ? 'border-emerald-300 bg-emerald-50/40' : 'border-coral-200') : 'border-slate-100'} space-y-2">
+                    <div class="flex items-center gap-3">
+                        ${e.img ? `<img src="${e.img}" onclick="viewImage('${e.img}')" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 cursor-pointer">` : `
+                        <div class="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-xs font-bold text-ryukyu-600 shrink-0 border border-slate-100">${escapeHtml(e.date)}</div>`}
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center flex-wrap gap-1.5">
+                                <span class="text-sm font-bold text-slate-800 truncate">${escapeHtml(e.note)}</span>
+                                ${e.paymentMethod === 'credit'
+                                    ? `<span class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">💳 信用卡</span>`
+                                    : `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-md">💵 現金</span>`}
+                                ${e.fromSplit ? `<span class="text-[10px] font-bold bg-ryukyu-100 text-ryukyu-700 px-1.5 py-0.5 rounded-md">團體轉入</span>` : ''}
+                                ${e.isTaxFree ? `<span class="text-[10px] font-bold bg-coral-500 text-white px-1.5 py-0.5 rounded-md">✈️ 退稅 ${e.taxRate}%</span>` : ''}
+                            </div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">
+                                ${escapeHtml(e.date)} · ${escapeHtml(e.category)}
+                                ${e.isTaxFree ? `· <span class="text-coral-600 font-bold">預估退 ${fmtJPY(refund)}</span>` : ''}
+                            </div>
                         </div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">
-                            ${e.date} · ${e.category}
-                            ${e.isTaxFree ? `· <span class="text-coral-600 font-bold">預估退 ${fmtJPY(refund)}</span>` : ''}
+                        <div class="text-right shrink-0">
+                            <div class="text-sm font-bold text-slate-900">${fmtJPY(e.amount)}</div>
+                            <div class="text-[11px] text-coral-600 font-medium">${fmtTWD(e.amount)}</div>
+                        </div>
+                        <div class="flex flex-col items-center gap-1 shrink-0 pl-0.5">
+                            <button onclick="openEditPersonalModal(${e.id})" title="編輯" class="text-xs text-slate-400 hover:text-ryukyu-600 leading-none p-1">✏️</button>
+                            <button onclick="deletePersonalExpense(${e.id})" title="刪除" class="text-slate-300 hover:text-red-500 text-lg leading-none font-bold px-1">×</button>
                         </div>
                     </div>
-                    <div class="text-right shrink-0">
-                        <div class="text-sm font-bold text-slate-900">${fmtJPY(e.amount)}</div>
-                        <div class="text-[11px] text-coral-600 font-medium">${fmtTWD(e.amount)}</div>
-                    </div>
-                    <button onclick="deletePersonalExpense(${e.id})" class="text-slate-300 hover:text-red-500 pl-1 text-xl leading-none font-bold">×</button>
+                    ${e.isTaxFree ? `
+                    <div class="pt-2 border-t border-slate-200/70 flex items-center justify-between">
+                        <button type="button" onclick="toggleTaxChecked(${e.id})" class="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-xl text-xs font-bold transition active:scale-98 ${isChecked ? 'bg-emerald-500 text-white' : 'bg-white border border-coral-300 text-coral-700'}">
+                            <span>${isChecked ? '✓ 已確認未拆封 / KIOSK 掃描完成' : '☐ 那霸機場核對（未確認・點此打勾）'}</span>
+                        </button>
+                    </div>` : ''}
                 </div>`;
             }).join('');
         }
@@ -1327,15 +1974,12 @@
             state.personalExpenses.forEach(e => {
                 total += e.amount;
                 const payStr = e.paymentMethod === 'credit' ? '信用卡' : '現金';
-                const taxStr = e.isTaxFree ? ` [機場退稅${e.taxRate}% 預估退¥${calcRefundJPY(e.amount, e.taxRate)}]` : '';
+                const taxStr = e.isTaxFree ? ` [機場退稅${e.taxRate}% 預估退¥${calcRefundJPY(e.amount, e.taxRate)}${e.taxChecked ? '・已核對' : ''}]` : '';
                 lines.push(`${e.date} [${e.category}/${payStr}] ${e.note}：¥${e.amount.toLocaleString()}${taxStr}`);
             });
             lines.push(`------------------`);
             lines.push(`總計：¥${total.toLocaleString()} (約 NT$${Math.round(total * state.exchangeRate)})`);
-            const ta = document.createElement('textarea');
-            ta.value = lines.join('\n');
-            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-            showToast('已複製明細，可直接貼到 LINE');
+            copyTextToClipboard(lines.join('\n'), '已複製明細，可直接貼到 LINE');
         }
 
         // ==================== TAB 3: GROUP SPLIT ====================
@@ -1413,18 +2057,128 @@
             saveState(); renderPersonalExpenses(); renderGroupExpenses();
             showToast(`已轉入我們夫妻應付 ${fmtJPY(ourShare)}`);
         }
+        function computeGroupBalances() {
+            const balances = { us: 0, friends: 0, solo: 0 };
+            state.groupExpenses.forEach(g => {
+                balances[g.payer] += g.amount;
+                const headcount = g.participants.reduce((s, p) => s + GROUP_INFO[p].count, 0);
+                if (headcount <= 0) return;
+                const perPerson = g.amount / headcount;
+                g.participants.forEach(p => { balances[p] -= perPerson * GROUP_INFO[p].count; });
+            });
+            return balances;
+        }
+
+        function computeMinimalTransfers(balances) {
+            const debtors = [];
+            const creditors = [];
+            Object.keys(GROUP_INFO).forEach(k => {
+                const net = Math.round(balances[k]);
+                if (net < -1) debtors.push({ key: k, amt: Math.abs(net) });
+                else if (net > 1) creditors.push({ key: k, amt: net });
+            });
+            const transfers = [];
+            let i = 0, j = 0;
+            while (i < debtors.length && j < creditors.length) {
+                const pay = Math.min(debtors[i].amt, creditors[j].amt);
+                if (pay > 0) {
+                    transfers.push({ from: debtors[i].key, to: creditors[j].key, amount: pay });
+                }
+                debtors[i].amt -= pay;
+                creditors[j].amt -= pay;
+                if (debtors[i].amt <= 0) i++;
+                if (creditors[j].amt <= 0) j++;
+            }
+            return transfers;
+        }
+
+        function copyGroupSettlementSummary() {
+            if (state.groupExpenses.length === 0) { showToast('目前沒有團體消費可複製'); return; }
+            const balances = computeGroupBalances();
+            const transfers = computeMinimalTransfers(balances);
+            const totalJPY = state.groupExpenses.reduce((s, g) => s + g.amount, 0);
+
+            const lines = [
+                '【沖繩跨年 5人團體拆帳結算】',
+                `團體總花費：${fmtJPY(totalJPY)} (約 ${fmtTWD(totalJPY)}｜匯率 ${state.exchangeRate})`,
+                '',
+                '▶ 各組淨額：'
+            ];
+            Object.keys(GROUP_INFO).forEach(k => {
+                const net = Math.round(balances[k]);
+                const status = net > 0 ? `應收 ${fmtJPY(net)} (約 ${fmtTWD(net)})` : (net < 0 ? `應付 ${fmtJPY(Math.abs(net))} (約 ${fmtTWD(Math.abs(net))})` : '已結清');
+                lines.push(`• ${GROUP_INFO[k].name}(${GROUP_INFO[k].count}人)：${status}`);
+            });
+
+            if (transfers.length > 0) {
+                lines.push('', '▶ 建議轉帳方式：');
+                transfers.forEach(t => {
+                    lines.push(`• ${GROUP_INFO[t.from].name} → 給 ${GROUP_INFO[t.to].name}：${fmtJPY(t.amount)} (約 ${fmtTWD(t.amount)})`);
+                });
+            }
+
+            lines.push('', '▶ 消費明細：');
+            state.groupExpenses.forEach(g => {
+                const headcount = g.participants.reduce((s, p) => s + GROUP_INFO[p].count, 0);
+                lines.push(`- ${g.date} ${g.note}：${fmtJPY(g.amount)}（${GROUP_INFO[g.payer].name}先付 / ${headcount}人均攤）`);
+            });
+
+            copyTextToClipboard(lines.join('\n'), '已複製 5人結算報告，可直接貼 LINE 群組！');
+        }
+
+        function openEditGroupModal(id) {
+            const g = state.groupExpenses.find(item => item.id === id);
+            if (!g) return;
+            document.getElementById('edit-group-id').value = g.id;
+            document.getElementById('edit-group-date').value = TRIP_DATES.includes(g.date) ? g.date : '12/30';
+            document.getElementById('edit-group-payer').value = g.payer || 'us';
+            document.getElementById('edit-group-note').value = g.note || '';
+            document.getElementById('edit-group-amount').value = g.amount || '';
+            document.getElementById('edit-group-payment').value = g.paymentMethod === 'credit' ? 'credit' : 'cash';
+            document.getElementById('edit-group-part-us').checked = g.participants.includes('us');
+            document.getElementById('edit-group-part-friends').checked = g.participants.includes('friends');
+            document.getElementById('edit-group-part-solo').checked = g.participants.includes('solo');
+            document.getElementById('edit-group-taxfree').checked = Boolean(g.isTaxFree);
+            document.getElementById('edit-group-modal').classList.remove('hidden');
+        }
+
+        function closeEditGroupModal() {
+            document.getElementById('edit-group-modal').classList.add('hidden');
+        }
+
+        function saveEditGroupExpense() {
+            const id = Number(document.getElementById('edit-group-id').value);
+            const g = state.groupExpenses.find(item => item.id === id);
+            if (!g) return;
+            const amount = parseFloat(document.getElementById('edit-group-amount').value);
+            if (!amount || amount <= 0) { showToast('請輸入有效的總金額'); return; }
+            const parts = [];
+            if (document.getElementById('edit-group-part-us').checked) parts.push('us');
+            if (document.getElementById('edit-group-part-friends').checked) parts.push('friends');
+            if (document.getElementById('edit-group-part-solo').checked) parts.push('solo');
+            if (parts.length === 0) { showToast('請至少勾選一組參與分攤'); return; }
+
+            g.date = document.getElementById('edit-group-date').value;
+            g.payer = document.getElementById('edit-group-payer').value;
+            g.note = document.getElementById('edit-group-note').value.trim() || '團體公費';
+            g.amount = amount;
+            g.paymentMethod = document.getElementById('edit-group-payment').value === 'credit' ? 'credit' : 'cash';
+            g.participants = parts;
+            g.isTaxFree = document.getElementById('edit-group-taxfree').checked;
+
+            saveState();
+            renderGroupExpenses();
+            closeEditGroupModal();
+            showToast('✓ 已更新團體帳');
+        }
+
         function deleteGroupExpense(id) {
             state.groupExpenses = state.groupExpenses.filter(g => g.id !== id);
             saveState(); renderGroupExpenses(); showToast('已刪除團體帳');
         }
         function renderGroupExpenses() {
-            const balances = { us: 0, friends: 0, solo: 0 };
-            state.groupExpenses.forEach(g => {
-                balances[g.payer] += g.amount;
-                const headcount = g.participants.reduce((s, p) => s + GROUP_INFO[p].count, 0);
-                const perPerson = g.amount / headcount;
-                g.participants.forEach(p => { balances[p] -= perPerson * GROUP_INFO[p].count; });
-            });
+            const balances = computeGroupBalances();
+            const transfers = computeMinimalTransfers(balances);
             document.getElementById('split-settlement-list').innerHTML = Object.keys(GROUP_INFO).map(key => {
                 const net = Math.round(balances[key]);
                 const statusText = net > 0 ? `應收 ${fmtJPY(net)}` : (net < 0 ? `應付 ${fmtJPY(Math.abs(net))}` : '已結清');
@@ -1437,6 +2191,20 @@
                         </div>
                     </div>`;
             }).join('');
+
+            const planEl = document.getElementById('split-transfer-plan');
+            if (transfers.length > 0) {
+                planEl.classList.remove('hidden');
+                planEl.innerHTML = `<div class="text-[11px] font-bold text-white/85">💸 最簡轉帳建議：</div>` + transfers.map(t => `
+                    <div class="bg-slate-900/20 rounded-xl px-3 py-1.5 font-bold flex items-center justify-between">
+                        <span>${GROUP_INFO[t.from].name} → ${GROUP_INFO[t.to].name}</span>
+                        <span>${fmtJPY(t.amount)} (${fmtTWD(t.amount)})</span>
+                    </div>
+                `).join('');
+            } else {
+                planEl.classList.add('hidden');
+                planEl.innerHTML = '';
+            }
 
             const listEl = document.getElementById('group-expense-list');
             if (state.groupExpenses.length === 0) {
@@ -1454,26 +2222,29 @@
                             ${g.img ? `<img src="${g.img}" onclick="viewImage('${g.img}')" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 cursor-pointer">` : ''}
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center flex-wrap gap-1.5">
-                                    <span class="text-sm font-bold text-slate-900">${g.note}</span>
+                                    <span class="text-sm font-bold text-slate-900">${escapeHtml(g.note)}</span>
                                     ${g.paymentMethod === 'credit'
                                         ? `<span class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">💳 信用卡</span>`
                                         : `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-md">💵 現金</span>`}
                                     ${g.isTaxFree ? `<span class="text-[10px] font-bold bg-coral-500 text-white px-1.5 py-0.5 rounded-md">✈️ 機場退稅</span>` : ''}
                                 </div>
-                                <div class="text-[11px] text-slate-500 mt-0.5">${g.date} · <strong class="text-ryukyu-700">${GROUP_INFO[g.payer].name}</strong> 先付 · ${headcount}人均攤</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(g.date)} · <strong class="text-ryukyu-700">${GROUP_INFO[g.payer].name}</strong> 先付 · ${headcount}人均攤</div>
                             </div>
                             <div class="text-right shrink-0">
                                 <div class="text-sm font-black text-slate-900">${fmtJPY(g.amount)}</div>
                                 <div class="text-[11px] text-slate-500">每人 ${fmtJPY(perPerson)}</div>
                             </div>
                         </div>
-                        <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-200/70 gap-2">
                             ${hasUs ? (
                                 g.syncedToPersonal
                                     ? `<span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-xl">已轉入個人帳 ✓</span>`
                                     : `<button onclick="syncSplitToPersonal(${g.id})" class="text-xs font-bold bg-ryukyu-600 text-white px-3 py-1.5 rounded-xl active:scale-95 transition">轉入我的記帳本 (${fmtJPY(ourShare)})</button>`
                             ) : `<span class="text-[11px] text-slate-400">我們夫妻未參與此筆</span>`}
-                            <button onclick="deleteGroupExpense(${g.id})" class="text-xs text-red-500 font-bold px-2 py-1">刪除</button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="openEditGroupModal(${g.id})" class="text-xs text-ryukyu-700 bg-ryukyu-50 font-bold px-2.5 py-1 rounded-lg active:scale-95 transition">編輯</button>
+                                <button onclick="deleteGroupExpense(${g.id})" class="text-xs text-red-500 font-bold px-2 py-1">刪除</button>
+                            </div>
                         </div>
                     </div>`;
             }).join('');
@@ -1568,9 +2339,14 @@
 
         function updateGoogleTranslateHref(anchor) {
             const input = document.getElementById('trans-input').value.trim();
-            anchor.href = input
-                ? `https://translate.google.com/?sl=zh-TW&tl=ja&text=${encodeURIComponent(input)}&op=translate`
-                : 'https://translate.google.com/?sl=zh-TW&tl=ja&op=translate';
+            if (!input) {
+                anchor.href = 'https://translate.google.com/?sl=zh-TW&tl=ja&op=translate';
+                return;
+            }
+            const isJa = looksLikeJapanese(input);
+            const sl = isJa ? 'ja' : 'zh-TW';
+            const tl = isJa ? 'zh-TW' : 'ja';
+            anchor.href = `https://translate.google.com/?sl=${sl}&tl=${tl}&text=${encodeURIComponent(input)}&op=translate`;
         }
 
         function invalidateTransCache() {
@@ -1584,41 +2360,132 @@
             document.getElementById('trans-result-box').classList.add('hidden');
         }
 
-        function renderTransResult(jaText, romaji, engineLabel) {
-            document.getElementById('trans-result-ja').textContent = jaText;
+        function renderTransResult(opts) {
+            // opts: { dir: 'zh2ja' | 'ja2zh', mainText, subText, romaji, engineLabel }
+            const box = document.getElementById('trans-result-box');
+            const badge = document.getElementById('trans-engine-badge');
+            const mainEl = document.getElementById('trans-result-main');
+            const subEl = document.getElementById('trans-result-sub');
             const romajiEl = document.getElementById('trans-result-romaji');
-            if (romaji) {
-                romajiEl.textContent = romaji;
+            const actionsEl = document.getElementById('trans-result-actions');
+
+            const isJa2Zh = opts.dir === 'ja2zh';
+            box.className = isJa2Zh
+                ? 'bg-coral-50 border border-coral-200 rounded-2xl p-4 space-y-2.5'
+                : 'bg-ryukyu-50 border border-ryukyu-200 rounded-2xl p-4 space-y-2.5';
+            badge.className = isJa2Zh
+                ? 'text-[10px] font-bold bg-coral-100 text-coral-700 px-2 py-0.5 rounded-full'
+                : 'text-[10px] font-bold bg-ryukyu-100 text-ryukyu-700 px-2 py-0.5 rounded-full';
+            badge.textContent = opts.engineLabel;
+            mainEl.textContent = opts.mainText;
+
+            if (opts.subText) {
+                subEl.textContent = opts.subText;
+                subEl.classList.remove('hidden');
+            } else {
+                subEl.textContent = '';
+                subEl.classList.add('hidden');
+            }
+
+            if (opts.romaji) {
+                romajiEl.textContent = opts.romaji;
                 romajiEl.classList.remove('hidden');
             } else {
                 romajiEl.textContent = '';
                 romajiEl.classList.add('hidden');
             }
-            document.getElementById('trans-engine-badge').textContent = engineLabel;
-            document.getElementById('trans-result-box').classList.remove('hidden');
+            actionsEl.classList.toggle('hidden', isJa2Zh);
+            box.classList.remove('hidden');
         }
 
-        async function translateWithGoogleFree(text) {
-            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=zh-TW&tl=ja&dt=t&dt=rm&q=${encodeURIComponent(text)}`;
+        function speakLastJaResult() {
+            if (lastTransResult && lastTransResult.ja) speakText(lastTransResult.ja);
+        }
+
+        function openLastResultModal() {
+            if (!lastTransResult) return;
+            openJpModal(lastTransResult.zh || document.getElementById('trans-input').value, lastTransResult.ja || '', lastTransResult.romaji || '');
+        }
+
+        function addTransHistory(dir, src, dst, jaText) {
+            state.transHistory.unshift({
+                id: Date.now(),
+                dir, src, dst, ja: jaText || ''
+            });
+            if (state.transHistory.length > 12) state.transHistory = state.transHistory.slice(0, 12);
+            saveState();
+            renderTransHistory();
+        }
+
+        function clearTransHistory() {
+            state.transHistory = [];
+            saveState();
+            renderTransHistory();
+            showToast('已清除對話紀錄');
+        }
+
+        function renderTransHistory() {
+            const wrap = document.getElementById('trans-history-wrap');
+            const list = document.getElementById('trans-history-list');
+            if (!wrap || !list) return;
+            if (!state.transHistory || state.transHistory.length === 0) {
+                wrap.classList.add('hidden');
+                return;
+            }
+            wrap.classList.remove('hidden');
+            list.innerHTML = state.transHistory.map(h => {
+                const isJa2Zh = h.dir === 'ja2zh';
+                const safeJa = (h.ja || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                return `
+                    <div class="p-2.5 rounded-2xl ${isJa2Zh ? 'bg-coral-50/70 border border-coral-100' : 'bg-ryukyu-50/70 border border-ryukyu-100'} text-xs space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold ${isJa2Zh ? 'text-coral-700' : 'text-ryukyu-700'}">${isJa2Zh ? '🇯🇵 對方說 → 🇹🇼 中文' : '🇹🇼 我說 → 🇯🇵 日文'}</span>
+                            ${h.ja ? `<button type="button" onclick="speakText('${safeJa}')" class="text-[11px] font-bold bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded-full active:scale-95">🔊 日文</button>` : ''}
+                        </div>
+                        <div class="text-slate-500">${escapeHtml(h.src)}</div>
+                        <div class="text-sm font-black text-slate-900">${escapeHtml(h.dst)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function translateWithGoogleFree(text, sl = 'zh-TW', tl = 'ja') {
+            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&dt=rm&q=${encodeURIComponent(text)}`;
             const res = await fetch(url);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             const segments = Array.isArray(data?.[0]) ? data[0] : [];
-            const ja = segments.map(s => (Array.isArray(s) && typeof s[0] === 'string' ? s[0] : '')).join('').trim();
+            const translated = segments.map(s => (Array.isArray(s) && typeof s[0] === 'string' ? s[0] : '')).join('').trim();
             const romajiSeg = segments.find(s => Array.isArray(s) && typeof s[2] === 'string' && s[2].trim() && !s[0]);
             const romaji = romajiSeg ? romajiSeg[2].trim() : '';
-            if (!ja) throw new Error('Empty result');
-            return { ja, romaji };
+            if (!translated) throw new Error('Empty result');
+            return { translated, romaji };
         }
 
-        async function translateWithMyMemory(text) {
-            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=zh-TW|ja`;
+        async function translateWithMyMemory(text, sl = 'zh-TW', tl = 'ja') {
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(sl + '|' + tl)}`;
             const res = await fetch(url);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
-            const ja = (data?.responseData?.translatedText || '').trim();
-            if (!ja || /MYMEMORY WARNING/i.test(ja)) throw new Error('Empty result');
-            return { ja, romaji: '' };
+            const translated = (data?.responseData?.translatedText || '').trim();
+            if (!translated || /MYMEMORY WARNING/i.test(translated)) throw new Error('Empty result');
+            return { translated, romaji: '' };
+        }
+
+        function setTransButtonsDisabled(disabled, activeBtnId, busyText) {
+            const btn = document.getElementById('trans-btn');
+            const speakBtn = document.getElementById('trans-speak-btn');
+            const ja2zhBtn = document.getElementById('trans-ja2zh-btn');
+            btn.disabled = disabled;
+            speakBtn.disabled = disabled;
+            ja2zhBtn.disabled = disabled;
+            if (disabled && activeBtnId) {
+                document.getElementById(activeBtnId).textContent = busyText;
+            } else {
+                btn.textContent = '中 → 日';
+                speakBtn.textContent = '🔊 中翻日唸';
+                ja2zhBtn.textContent = '🇯🇵 日 → 中';
+            }
         }
 
         async function translateZhToJa(autoSpeak = false) {
@@ -1627,25 +2494,22 @@
 
             // If user already typed/pasted Japanese, speak directly without translating
             if (looksLikeJapanese(input)) {
-                renderTransResult(input, '', '🇯🇵 原文日文朗讀');
                 lastTransSource = input;
-                lastTransResult = { ja: input, romaji: '', engine: '🇯🇵 原文日文朗讀' };
+                lastTransDir = 'zh2ja';
+                lastTransResult = { dir: 'zh2ja', zh: '', ja: input, romaji: '', engine: '🇯🇵 原文日文朗讀' };
+                renderTransResult({ dir: 'zh2ja', mainText: input, subText: '', romaji: '', engineLabel: '🇯🇵 原文日文朗讀' });
                 if (autoSpeak) speakText(input);
                 return lastTransResult;
             }
 
             // Reuse cached translation if input hasn't changed
-            if (lastTransSource === input && lastTransResult) {
-                renderTransResult(lastTransResult.ja, lastTransResult.romaji, lastTransResult.engine);
+            if (lastTransSource === input && lastTransDir === 'zh2ja' && lastTransResult) {
+                renderTransResult({ dir: 'zh2ja', mainText: lastTransResult.ja, subText: '', romaji: lastTransResult.romaji, engineLabel: lastTransResult.engine });
                 if (autoSpeak) speakText(lastTransResult.ja);
                 return lastTransResult;
             }
 
-            const btn = document.getElementById('trans-btn');
-            const speakBtn = document.getElementById('trans-speak-btn');
-            btn.textContent = '翻譯中...';
-            btn.disabled = true;
-            speakBtn.disabled = true;
+            setTransButtonsDisabled(true, autoSpeak ? 'trans-speak-btn' : 'trans-btn', '翻譯中...');
 
             let result = null;
             let geminiFailReason = '';
@@ -1659,10 +2523,10 @@
                         try {
                             const parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
                             if (parsed.ja) {
-                                result = { ja: parsed.ja.trim(), romaji: (parsed.romaji || '').trim(), engine: `✨ Gemini 禮貌日文 (${model})` };
+                                result = { dir: 'zh2ja', zh: input, ja: parsed.ja.trim(), romaji: (parsed.romaji || '').trim(), engine: `✨ Gemini 禮貌日文 (${model})` };
                             }
                         } catch (_) {
-                            result = { ja: text.replace(/^["「]|["」]$/g, '').trim(), romaji: '', engine: `✨ Gemini 禮貌日文 (${model})` };
+                            result = { dir: 'zh2ja', zh: input, ja: text.replace(/^["「]|["」]$/g, '').trim(), romaji: '', engine: `✨ Gemini 禮貌日文 (${model})` };
                         }
                     } catch (err) {
                         geminiFailReason = err.message || 'Gemini 失敗';
@@ -1672,16 +2536,16 @@
                 // Tier 2: Free Google Translate public endpoint (no API key needed)
                 if (!result) {
                     try {
-                        const freeRes = await translateWithGoogleFree(input);
-                        result = { ja: freeRes.ja, romaji: freeRes.romaji, engine: geminiFailReason ? '🌐 免費翻譯備援（Gemini 暫不可用）' : '🌐 免費即時翻譯' };
+                        const freeRes = await translateWithGoogleFree(input, 'zh-TW', 'ja');
+                        result = { dir: 'zh2ja', zh: input, ja: freeRes.translated, romaji: freeRes.romaji, engine: geminiFailReason ? '🌐 免費翻譯備援（Gemini 暫不可用）' : '🌐 免費即時翻譯' };
                     } catch (_) {}
                 }
 
                 // Tier 3: Free MyMemory fallback
                 if (!result) {
                     try {
-                        const mmRes = await translateWithMyMemory(input);
-                        result = { ja: mmRes.ja, romaji: '', engine: '🌐 MyMemory 備援翻譯' };
+                        const mmRes = await translateWithMyMemory(input, 'zh-TW', 'ja');
+                        result = { dir: 'zh2ja', zh: input, ja: mmRes.translated, romaji: '', engine: '🌐 MyMemory 備援翻譯' };
                     } catch (_) {}
                 }
 
@@ -1691,8 +2555,10 @@
                 }
 
                 lastTransSource = input;
+                lastTransDir = 'zh2ja';
                 lastTransResult = result;
-                renderTransResult(result.ja, result.romaji, result.engine);
+                renderTransResult({ dir: 'zh2ja', mainText: result.ja, subText: '', romaji: result.romaji, engineLabel: result.engine });
+                addTransHistory('zh2ja', input, result.ja, result.ja);
 
                 if (autoSpeak) speakText(result.ja);
                 if (geminiFailReason) {
@@ -1702,9 +2568,69 @@
                 }
                 return result;
             } finally {
-                btn.textContent = '翻譯成日文';
-                btn.disabled = false;
-                speakBtn.disabled = false;
+                setTransButtonsDisabled(false);
+            }
+        }
+
+        async function translateJaToZh(overrideJaText) {
+            const input = (overrideJaText !== undefined ? overrideJaText : document.getElementById('trans-input').value).trim();
+            if (!input) { showToast('請先說或輸入日文'); return null; }
+
+            if (lastTransSource === input && lastTransDir === 'ja2zh' && lastTransResult) {
+                renderTransResult({ dir: 'ja2zh', mainText: lastTransResult.zh, subText: `原文日文：${input}`, romaji: '', engineLabel: lastTransResult.engine });
+                return lastTransResult;
+            }
+
+            setTransButtonsDisabled(true, 'trans-ja2zh-btn', '翻譯中...');
+
+            let result = null;
+            let geminiFailReason = '';
+
+            try {
+                // Tier 1: Gemini AI (natural Traditional Chinese translation)
+                if (state.geminiApiKey) {
+                    try {
+                        const prompt = `請將以下日本店員或當地人說的日文翻譯成自然易懂的繁體中文（台灣用語）。只回傳繁體中文翻譯本身，不要加任何解釋或引號：\n${input}`;
+                        const { text, model } = await callGeminiAPI([{ text: prompt }]);
+                        const zh = text.replace(/^["「]|["」]$/g, '').trim();
+                        if (zh) {
+                            result = { dir: 'ja2zh', zh, ja: input, romaji: '', engine: `✨ Gemini 日翻中 (${model})` };
+                        }
+                    } catch (err) {
+                        geminiFailReason = err.message || 'Gemini 失敗';
+                    }
+                }
+
+                // Tier 2: Free Google Translate public endpoint (ja -> zh-TW)
+                if (!result) {
+                    try {
+                        const freeRes = await translateWithGoogleFree(input, 'ja', 'zh-TW');
+                        result = { dir: 'ja2zh', zh: freeRes.translated, ja: input, romaji: '', engine: geminiFailReason ? '🌐 免費日翻中備援' : '🌐 免費即時日翻中' };
+                    } catch (_) {}
+                }
+
+                // Tier 3: Free MyMemory fallback
+                if (!result) {
+                    try {
+                        const mmRes = await translateWithMyMemory(input, 'ja', 'zh-TW');
+                        result = { dir: 'ja2zh', zh: mmRes.translated, ja: input, romaji: '', engine: '🌐 MyMemory 日翻中備援' };
+                    } catch (_) {}
+                }
+
+                if (!result) {
+                    showToast(geminiFailReason ? `翻譯失敗：${geminiFailReason}` : '目前無法連線翻譯，請確認網路狀態');
+                    return null;
+                }
+
+                lastTransSource = input;
+                lastTransDir = 'ja2zh';
+                lastTransResult = result;
+                renderTransResult({ dir: 'ja2zh', mainText: result.zh, subText: `🇯🇵 對方說：${input}`, romaji: '', engineLabel: result.engine });
+                addTransHistory('ja2zh', input, result.zh, input);
+                showToast('✓ 已將日文翻譯成中文');
+                return result;
+            } finally {
+                setTransButtonsDisabled(false);
             }
         }
 
@@ -1715,23 +2641,43 @@
             translateZhToJa(true);
         }
 
-        // ==================== VOICE INPUT (ZH-TW SPEECH RECOGNITION) ====================
+        // ==================== BIDIRECTIONAL VOICE INPUT (ZH-TW & JA-JP) ====================
+        function resetVoiceBtnStyles() {
+            const zhBtn = document.getElementById('voice-zh-btn');
+            const jaBtn = document.getElementById('voice-ja-btn');
+            if (zhBtn) {
+                zhBtn.className = 'flex items-center justify-center gap-1.5 bg-ryukyu-50 text-ryukyu-700 border border-ryukyu-200 font-bold py-2.5 px-3 rounded-2xl text-xs active:scale-95 transition';
+                document.getElementById('voice-zh-label').textContent = '我說中文 → 日文';
+            }
+            if (jaBtn) {
+                jaBtn.className = 'flex items-center justify-center gap-1.5 bg-coral-50 text-coral-600 border border-coral-200 font-bold py-2.5 px-3 rounded-2xl text-xs active:scale-95 transition';
+                document.getElementById('voice-ja-label').textContent = '對方說日文 → 中文';
+            }
+        }
+
         function initVoiceInput() {
             const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-            const btn = document.getElementById('voice-input-btn');
-            if (!SR || !btn) return;
-            btn.classList.remove('hidden');
-            btn.classList.add('flex');
+            const bar = document.getElementById('voice-input-bar');
+            if (!SR || !bar) return;
+            bar.classList.remove('hidden');
+            bar.classList.add('grid');
 
             speechRecognition = new SR();
-            speechRecognition.lang = 'zh-TW';
             speechRecognition.interimResults = true;
             speechRecognition.continuous = false;
 
             speechRecognition.onstart = () => {
                 isListeningVoice = true;
-                btn.className = 'shrink-0 flex items-center gap-1 bg-red-500 text-white border border-red-500 font-bold px-3 py-1.5 rounded-full text-xs animate-pulse active:scale-95 transition';
-                document.getElementById('voice-input-label').textContent = '聆聽中...';
+                resetVoiceBtnStyles();
+                if (activeVoiceLang === 'ja-JP') {
+                    const jaBtn = document.getElementById('voice-ja-btn');
+                    jaBtn.className = 'flex items-center justify-center gap-1.5 bg-red-500 text-white border border-red-500 font-bold py-2.5 px-3 rounded-2xl text-xs animate-pulse active:scale-95 transition';
+                    document.getElementById('voice-ja-label').textContent = '正在聽日文...';
+                } else {
+                    const zhBtn = document.getElementById('voice-zh-btn');
+                    zhBtn.className = 'flex items-center justify-center gap-1.5 bg-red-500 text-white border border-red-500 font-bold py-2.5 px-3 rounded-2xl text-xs animate-pulse active:scale-95 transition';
+                    document.getElementById('voice-zh-label').textContent = '正在聽中文...';
+                }
             };
 
             speechRecognition.onresult = (event) => {
@@ -1745,7 +2691,11 @@
                     document.getElementById('trans-input').value = transcript.trim();
                     invalidateTransCache();
                     if (isFinal) {
-                        translateZhToJa(false);
+                        if (activeVoiceLang === 'ja-JP') {
+                            translateJaToZh(transcript.trim());
+                        } else {
+                            translateZhToJa(false);
+                        }
                     }
                 }
             };
@@ -1760,29 +2710,38 @@
 
             speechRecognition.onend = () => {
                 isListeningVoice = false;
-                btn.className = 'shrink-0 flex items-center gap-1 bg-coral-50 text-coral-600 border border-coral-200 font-bold px-3 py-1.5 rounded-full text-xs active:scale-95 transition';
-                document.getElementById('voice-input-label').textContent = '語音輸入';
+                activeVoiceLang = null;
+                resetVoiceBtnStyles();
             };
         }
 
-        function toggleVoiceInput() {
+        function toggleVoiceInput(lang) {
             if (!speechRecognition) {
                 showToast('此瀏覽器不支援語音輸入，請直接打字或用鍵盤語音');
                 return;
             }
             if (isListeningVoice) {
+                const sameLang = activeVoiceLang === lang;
                 speechRecognition.stop();
-            } else {
-                try {
-                    speechRecognition.start();
-                } catch (e) {
-                    showToast('無法啟動麥克風，請再試一次');
-                }
+                if (sameLang) return;
+                setTimeout(() => {
+                    activeVoiceLang = lang;
+                    speechRecognition.lang = lang;
+                    try { speechRecognition.start(); } catch (e) {}
+                }, 250);
+                return;
+            }
+            activeVoiceLang = lang;
+            speechRecognition.lang = lang;
+            try {
+                speechRecognition.start();
+            } catch (e) {
+                showToast('無法啟動麥克風，請再試一次');
             }
         }
 
         function renderJpSection() {
-            const cats = ['全部', '餐廳點餐', '結帳付款', '退稅購物'];
+            const cats = ['全部', '餐廳點餐', '結帳付款', '退稅購物', '自駕加油'];
             document.getElementById('jp-category-pills').innerHTML = cats.map(c => `
                 <button onclick="setJpFilter('${c}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${state.jpFilter === c ? 'bg-ryukyu-600 text-white' : 'bg-slate-100 text-slate-600'}">${c}</button>
             `).join('');
@@ -1819,10 +2778,14 @@
             updateTtsRateUI();
             initTtsVoices();
             initVoiceInput();
+            loadRentalMemoUI();
+            renderWeatherCard();
+            fetchOkinawaWeather(false);
             renderChecklist();
             renderPersonalExpenses();
             renderGroupExpenses();
             renderJpSection();
+            renderTransHistory();
             updateSplitPreview();
         };
     </script>
